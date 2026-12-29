@@ -1,0 +1,4 @@
+dist/
+*.gz
+*.sha256
+clash-mihomo-slim-*

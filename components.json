@@ -1,0 +1,167 @@
+{
+ "comment": "Extras 组件注册表：Actions 按此跟随上游（有新版才构建、失败保留旧版）。status=available 才构建发布；planned/partial 只写状态不冒充可用。",
+ "components": [
+  {
+   "license": "GPL-3.0",
+   "slug": "clash-mihomo",
+   "status": "available",
+   "upstream": "MetaCubeX/mihomo"
+  },
+  {
+   "license": "GPL-3.0",
+   "slug": "sing-box",
+   "status": "available",
+   "upstream": "SagerNet/sing-box"
+  },
+  {
+   "license": "GPL-3.0",
+   "slug": "adguardhome",
+   "status": "available",
+   "upstream": "AdguardTeam/AdGuardHome"
+  },
+  {
+   "license": "MPL-2.0",
+   "slug": "xray",
+   "status": "available",
+   "upstream": "XTLS/Xray-core"
+  },
+  {
+   "license": "MIT",
+   "slug": "hysteria",
+   "status": "available",
+   "upstream": "HyNetworks/hysteria"
+  },
+  {
+   "license": "GPL-3.0",
+   "slug": "mosdns",
+   "status": "available",
+   "upstream": "IrineSistiana/mosdns"
+  },
+  {
+   "license": "GPL-3.0+",
+   "slug": "smartdns",
+   "status": "available",
+   "upstream": "pymumu/smartdns"
+  },
+  {
+   "license": "Apache-2.0",
+   "slug": "frp",
+   "status": "available",
+   "upstream": "fatedier/frp"
+  },
+  {
+   "license": "Apache-2.0",
+   "slug": "cloudflared",
+   "status": "available",
+   "upstream": "cloudflare/cloudflared"
+  },
+  {
+   "license": "LGPL-3.0",
+   "slug": "easytier",
+   "status": "available",
+   "upstream": "EasyTier/EasyTier"
+  },
+  {
+   "license": "MPL-2.0 (agent)",
+   "slug": "zerotier",
+   "status": "available",
+   "upstream": "zerotier/ZeroTierOne"
+  },
+  {
+   "license": "GPL-2.0+",
+   "slug": "aria2",
+   "status": "available",
+   "upstream": "aria2/aria2"
+  },
+  {
+   "license": "GPL-2.0+",
+   "slug": "qbittorrent-nox",
+   "status": "partial",
+   "upstream": "qbittorrent/qBittorrent"
+  },
+  {
+   "license": "GPL-2.0/GPL-3.0/MIT",
+   "slug": "transmission",
+   "status": "available",
+   "upstream": "transmission/transmission"
+  },
+  {
+   "license": "AGPL-3.0",
+   "slug": "openlist",
+   "status": "available",
+   "upstream": "OpenListTeam/OpenList"
+  },
+  {
+   "license": "Apache-2.0",
+   "slug": "filebrowser",
+   "status": "available",
+   "upstream": "filebrowser/filebrowser"
+  },
+  {
+   "license": "MPL-2.0",
+   "slug": "syncthing",
+   "status": "available",
+   "upstream": "syncthing/syncthing"
+  },
+  {
+   "license": "MIT OR Apache-2.0",
+   "slug": "webdav",
+   "status": "available",
+   "upstream": "sigoden/dufs"
+  },
+  {
+   "license": "MIT",
+   "slug": "shadowsocks-rust",
+   "status": "available",
+   "upstream": "shadowsocks/shadowsocks-rust"
+  },
+  {
+   "license": "BSD-3-Clause",
+   "slug": "iperf3",
+   "status": "available",
+   "upstream": "esnet/iperf"
+  },
+  {
+   "license": "BSD-3-Clause",
+   "slug": "tcpdump",
+   "status": "available",
+   "upstream": "the-tcpdump-group/tcpdump"
+  },
+  {
+   "license": "MIT",
+   "slug": "ttyd",
+   "status": "available",
+   "upstream": "tsl0922/ttyd"
+  },
+  {
+   "license": "GPL-2.0 with OpenSSL exception",
+   "slug": "socat",
+   "status": "available",
+   "upstream": "repo.or.cz/socat"
+  },
+  {
+   "license": "MIT",
+   "slug": "gost",
+   "status": "available",
+   "upstream": "go-gost/gost"
+  },
+  {
+   "license": "GPL-3.0+",
+   "slug": "udpxy",
+   "status": "available",
+   "upstream": "pcherenkov/udpxy"
+  },
+  {
+   "license": "GPL-2.0-only",
+   "slug": "minidlna",
+   "status": "partial",
+   "upstream": "minidlna (SourceForge)"
+  },
+  {
+   "license": "GPL-2.0",
+   "slug": "wireguard-tools",
+   "status": "available",
+   "upstream": "WireGuard/wireguard-tools"
+  }
+ ]
+}
