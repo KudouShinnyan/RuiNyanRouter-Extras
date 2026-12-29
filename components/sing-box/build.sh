@@ -22,9 +22,10 @@ case "$ARCH" in
   armv7) GOARCH=arm;   GOARM=7 ;;
   amd64) GOARCH=amd64; GOARM="" ;;
   i386) GOARCH=386; GOARM="" ;;
-  mips|mipsle) GOARCH=mipsle; GOARM="" ;;
+  mips|mipsle) GOARCH=mipsle; GOARM=""; GOMIPS=softfloat ;;
   *) echo "架构只认 arm64/armv7/amd64：$ARCH" >&2; exit 2 ;;
 esac
+GOMIPS="${GOMIPS:-}"
 command -v go >/dev/null 2>&1 || { echo "没找到 go，先装 Go 再构建。" >&2; exit 1; }
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
@@ -35,7 +36,7 @@ git clone --depth 1 --branch "$VERSION" https://github.com/SagerNet/sing-box.git
 cd "$WORK/src"
 BIN="sing-box-slim-$ARCH-$VERSION"
 echo "构建 $BIN（GOARCH=$GOARCH 精简标签）…"
-CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" go build \
+CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -tags "with_quic,with_utls,with_clash_api,with_wireguard,with_acme,http2legacy,badlinkname,tfogo_checklinkname0" \
   -trimpath -buildvcs=false \
   -ldflags "-s -w -checklinkname=0 -X runtime.godebugDefault=multipathtcp=0,tlssha1=1 -X github.com/sagernet/sing-box/constant.Version=$VERSION-slim" \

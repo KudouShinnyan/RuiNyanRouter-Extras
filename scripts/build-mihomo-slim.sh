@@ -15,9 +15,10 @@ case "$ARCH" in
   armv7) GOARCH=arm;   GOARM=7 ;;
   amd64) GOARCH=amd64; GOARM="" ;;
   i386) GOARCH=386; GOARM="" ;;
-  mips) GOARCH=mipsle; GOARM="" ;;
+  mips) GOARCH=mipsle; GOARM=""; GOMIPS=softfloat ;;
   *) echo "架构只认 arm64/armv7/amd64/i386/mips(mipsle)：$ARCH" >&2; exit 2 ;;
 esac
+GOMIPS="${GOMIPS:-}"
 command -v go >/dev/null 2>&1 || { echo "没找到 go，先装 Go 再构建。" >&2; exit 1; }
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
@@ -28,7 +29,7 @@ git clone --depth 1 --branch "$VERSION" https://github.com/MetaCubeX/mihomo.git 
 cd "$WORK/src"
 BIN="clash-mihomo-slim-$ARCH-$VERSION"
 echo "构建 $BIN（GOARCH=$GOARCH 精简标签）…"
-CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" go build \
+CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -tags "no_tailscale,no_zerotier,no_easytier,no_naive,with_low_memory" \
   -trimpath -buildvcs=false \
   -ldflags "-s -w -X \"github.com/metacubex/mihomo/constant.Version=$VERSION-slim\" -X \"github.com/metacubex/mihomo/constant.BuildTime=$(date '+%Y-%m-%d')\"" \

@@ -1,167 +1,431 @@
 {
- "comment": "Extras 组件注册表：Actions 按此跟随上游（有新版才构建、失败保留旧版）。status=available 才构建发布；planned/partial 只写状态不冒充可用。",
+ "comment": "Extras 组件注册表：Actions 按此跟随上游（有新版才构建、失败保留旧版）。status=available 才构建发布；pinned_version 是已实测锁定版，version_source=pinned 的组件（非 GitHub 上游/无 Release/上游归档）直接用锁定版，其余查上游最新、查不到回退锁定版。arches 是能编的架构，编不出的不进矩阵明说。toolchain 决定 Actions 装什么工具链。",
  "components": [
   {
    "license": "GPL-3.0",
    "slug": "clash-mihomo",
    "status": "available",
-   "upstream": "MetaCubeX/mihomo"
+   "upstream": "MetaCubeX/mihomo",
+   "pinned_version": "v1.19.36",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-3.0",
    "slug": "sing-box",
    "status": "available",
-   "upstream": "SagerNet/sing-box"
+   "upstream": "SagerNet/sing-box",
+   "pinned_version": "v1.14.12",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-3.0",
    "slug": "adguardhome",
    "status": "available",
-   "upstream": "AdguardTeam/AdGuardHome"
+   "upstream": "AdguardTeam/AdGuardHome",
+   "pinned_version": "v1.0.3",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "MPL-2.0",
    "slug": "xray",
    "status": "available",
-   "upstream": "XTLS/Xray-core"
+   "upstream": "XTLS/Xray-core",
+   "pinned_version": "v26.12.22",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "MIT",
    "slug": "hysteria",
    "status": "available",
-   "upstream": "HyNetworks/hysteria"
+   "upstream": "HyNetworks/hysteria",
+   "pinned_version": "v2.14.1",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-3.0",
    "slug": "mosdns",
    "status": "available",
-   "upstream": "IrineSistiana/mosdns"
+   "upstream": "IrineSistiana/mosdns",
+   "pinned_version": "v5.3.4",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-3.0+",
    "slug": "smartdns",
    "status": "available",
-   "upstream": "pymumu/smartdns"
+   "upstream": "pymumu/smartdns",
+   "pinned_version": "Release48.5",
+   "version_source": "github-release",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "Apache-2.0",
    "slug": "frp",
    "status": "available",
-   "upstream": "fatedier/frp"
+   "upstream": "fatedier/frp",
+   "pinned_version": "v0.73.0",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "Apache-2.0",
    "slug": "cloudflared",
    "status": "available",
-   "upstream": "cloudflare/cloudflared"
+   "upstream": "cloudflare/cloudflared",
+   "pinned_version": "2026.12.2",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "LGPL-3.0",
    "slug": "easytier",
    "status": "available",
-   "upstream": "EasyTier/EasyTier"
+   "upstream": "EasyTier/EasyTier",
+   "pinned_version": "v2.7.2",
+   "version_source": "github-release",
+   "toolchain": "rust",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386"
+   ]
   },
   {
    "license": "MPL-2.0 (agent)",
    "slug": "zerotier",
    "status": "available",
-   "upstream": "zerotier/ZeroTierOne"
+   "upstream": "zerotier/ZeroTierOne",
+   "pinned_version": "1.16.2",
+   "version_source": "github-release",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "mips"
+   ]
   },
   {
    "license": "GPL-2.0+",
    "slug": "aria2",
    "status": "available",
-   "upstream": "aria2/aria2"
+   "upstream": "aria2/aria2",
+   "pinned_version": "release-1.37.0",
+   "version_source": "github-release",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-2.0+",
    "slug": "qbittorrent-nox",
    "status": "partial",
-   "upstream": "qbittorrent/qBittorrent"
+   "upstream": "qbittorrent/qBittorrent",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-2.0/GPL-3.0/MIT",
    "slug": "transmission",
    "status": "available",
-   "upstream": "transmission/transmission"
+   "upstream": "transmission/transmission",
+   "pinned_version": "4.1.5",
+   "version_source": "github-release",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "AGPL-3.0",
    "slug": "openlist",
    "status": "available",
-   "upstream": "OpenListTeam/OpenList"
+   "upstream": "OpenListTeam/OpenList",
+   "pinned_version": "v4.2.10",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "Apache-2.0",
    "slug": "filebrowser",
    "status": "available",
-   "upstream": "filebrowser/filebrowser"
+   "upstream": "filebrowser/filebrowser",
+   "pinned_version": "v2.63.23",
+   "version_source": "pinned",
+   "toolchain": "node",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "MPL-2.0",
    "slug": "syncthing",
    "status": "available",
-   "upstream": "syncthing/syncthing"
+   "upstream": "syncthing/syncthing",
+   "pinned_version": "v2.2.0",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "MIT OR Apache-2.0",
    "slug": "webdav",
    "status": "available",
-   "upstream": "sigoden/dufs"
+   "upstream": "sigoden/dufs",
+   "pinned_version": "v0.49.0",
+   "version_source": "github-release",
+   "toolchain": "rust",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386"
+   ]
   },
   {
    "license": "MIT",
    "slug": "shadowsocks-rust",
    "status": "available",
-   "upstream": "shadowsocks/shadowsocks-rust"
+   "upstream": "shadowsocks/shadowsocks-rust",
+   "pinned_version": "v1.25.0",
+   "version_source": "github-release",
+   "toolchain": "rust",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386"
+   ]
   },
   {
    "license": "BSD-3-Clause",
    "slug": "iperf3",
    "status": "available",
-   "upstream": "esnet/iperf"
+   "upstream": "esnet/iperf",
+   "pinned_version": "3.22.2",
+   "version_source": "github-release",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "BSD-3-Clause",
    "slug": "tcpdump",
    "status": "available",
-   "upstream": "the-tcpdump-group/tcpdump"
+   "upstream": "the-tcpdump-group/tcpdump",
+   "pinned_version": "4.99.7",
+   "version_source": "pinned",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "MIT",
    "slug": "ttyd",
    "status": "available",
-   "upstream": "tsl0922/ttyd"
+   "upstream": "tsl0922/ttyd",
+   "pinned_version": "1.7.7",
+   "version_source": "github-release",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-2.0 with OpenSSL exception",
    "slug": "socat",
    "status": "available",
-   "upstream": "repo.or.cz/socat"
+   "upstream": "repo.or.cz/socat",
+   "pinned_version": "1.8.1.3",
+   "version_source": "pinned",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "MIT",
    "slug": "gost",
    "status": "available",
-   "upstream": "go-gost/gost"
+   "upstream": "go-gost/gost",
+   "pinned_version": "v3.3.3",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-3.0+",
    "slug": "udpxy",
    "status": "available",
-   "upstream": "pcherenkov/udpxy"
+   "upstream": "pcherenkov/udpxy",
+   "pinned_version": "1.0-25.2",
+   "version_source": "pinned",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-2.0-only",
    "slug": "minidlna",
    "status": "partial",
-   "upstream": "minidlna (SourceForge)"
+   "upstream": "minidlna (SourceForge)",
+   "version_source": "github-release",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   },
   {
    "license": "GPL-2.0",
    "slug": "wireguard-tools",
    "status": "available",
-   "upstream": "WireGuard/wireguard-tools"
+   "upstream": "WireGuard/wireguard-tools",
+   "pinned_version": "v1.0.20260223",
+   "version_source": "pinned",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   }
  ]
 }

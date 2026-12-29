@@ -28,5 +28,24 @@ grep -q 'workflow_dispatch' "$ROOT/.github/workflows/build-extras.yml" \
   && grep -q 'schedule' "$ROOT/.github/workflows/build-extras.yml" \
   && ! grep -A3 '^on:' "$ROOT/.github/workflows/build-extras.yml" | grep -q 'branches' \
   && ok "Actions 手动/tag/上游检查触发，不每次 push 跑" || bad "Actions 触发口径"
+WF="$ROOT/.github/workflows/build-extras.yml"
+grep -q 'setup-zig' "$WF" && grep -q 'rust-toolchain' "$WF" \
+  && grep -q 'setup-node' "$WF" \
+  && ok "Actions 补 zig/Rust/Node 工具链" || bad "Actions 补 zig/Rust/Node 工具链"
+grep -q 'if: always()' "$WF" \
+  && ok "release always() 单点失败不拖垮发布" || bad "release always()"
+grep -q 'pinned_version' "$WF" && grep -q 'version_source' "$ROOT/components.json" \
+  && ok "锁定版兜底（非 GitHub/无 Release 组件）" || bad "锁定版兜底"
+grep -q 'version#app/' "$WF" \
+  && ok "hysteria app/ 前缀归一化" || bad "hysteria app/ 前缀归一化"
+python3 - "$ROOT/components.json" <<'PY' && ok "components.json 字段齐全" || bad "components.json 字段齐全"
+import json,sys
+d=json.load(open(sys.argv[1]))
+for c in d["components"]:
+    if c["status"]!="available": continue
+    assert c.get("pinned_version"), c["slug"]
+    assert c.get("toolchain") in ("go","zig","rust","node"), c["slug"]
+    assert c.get("arches") and "arm64" in c["arches"] and "amd64" in c["arches"], c["slug"]
+PY
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]

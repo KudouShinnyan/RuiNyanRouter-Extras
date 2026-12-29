@@ -16,9 +16,10 @@ case "$ARCH" in
   armv7) GOARCH=arm;   GOARM=7 ;;
   amd64) GOARCH=amd64; GOARM="" ;;
   i386) GOARCH=386; GOARM="" ;;
-  mips|mipsle) GOARCH=mipsle; GOARM="" ;;
+  mips|mipsle) GOARCH=mipsle; GOARM=""; GOMIPS=softfloat ;;
   *) echo "架构只认 arm64/armv7/amd64：$ARCH" >&2; exit 2 ;;
 esac
+GOMIPS="${GOMIPS:-}"
 command -v go >/dev/null 2>&1 || { echo "没找到 go，先装 Go 再构建。" >&2; exit 1; }
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
@@ -29,7 +30,7 @@ git clone --depth 1 --branch "$VERSION" https://github.com/XTLS/Xray-core.git "$
 cd "$WORK/src"
 BIN="xray-slim-$ARCH-$VERSION"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
-CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" go build \
+CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false -gcflags="all=-l=4" \
   -ldflags "-s -w -buildid= -X github.com/xtls/xray-core/core.build=slim-$VERSION" \
   -o "$WORK/$BIN" ./main
