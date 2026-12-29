@@ -1,0 +1,126 @@
+name: build-extras
+
+# 不在每次 push 时跑：手动触发 / 打 extras-* tag / 每周查上游新版。
+# 有新版才构建发布、没新版不跑空包；构建失败保留旧版不覆盖
+# （release 只在全部架构构建成功后才发布）。
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: "组件 slug（留空=全部 available）"
+        required: false
+        default: ""
+      version:
+        description: "上游版本（留空=上游最新）"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "extras-*"
+  schedule:
+    - cron: "23 4 * * 2"
+
+permissions:
+  contents: write
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.m.outputs.include }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          ONLY: ${{ inputs.component }}
+        run: |
+          set -eu
+          include="$(jq -c --arg only "$ONLY" \
+            '[.components[] | select(.status=="available")
+              | select($only=="" or .slug==$only)
+              | {slug, upstream}]' components.json)"
+          echo "include=$include" >> "$GITHUB_OUTPUT"
+          echo "$include"
+
+  build:
+    needs: matrix
+    if: needs.matrix.outputs.include != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJson(needs.matrix.outputs.include) }}
+        arch: [arm64, armv7, amd64, i386, mips]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install UPX and cross tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq upx-ucl musl-tools
+      - name: Check upstream version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM: ${{ matrix.component.upstream }}
+          SLUG: ${{ matrix.component.slug }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          if [ -n "$INPUT_VERSION" ]; then
+            version="$INPUT_VERSION"
+          elif [ -n "$UPSTREAM" ]; then
+            version="$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ] && \
+             gh release view "$SLUG-slim-$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            echo "已有 $SLUG-slim-$version，跳过（不跑空包）。"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build slim ${{ matrix.component.slug }} ${{ matrix.arch }}
+        if: steps.v.outputs.needed == 'true'
+        run: |
+          sh "components/${{ matrix.component.slug }}/build.sh" \
+            "${{ steps.v.outputs.version }}" "${{ matrix.arch }}" dist
+          ls -lh dist
+      - uses: actions/upload-artifact@v4
+        if: steps.v.outputs.needed == 'true'
+        with:
+          name: ${{ matrix.component.slug }}-${{ matrix.arch }}-${{ steps.v.outputs.version }}
+          path: dist/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish releases (per component, only complete sets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for dir in artifacts/*/; do
+            [ -d "$dir" ] || continue
+            name="$(basename "$dir")"
+            slug="$(echo "$name" | sed 's/-\(arm64\|armv7\|amd64\|i386\|mips\)-.*//')"
+            version="$(echo "$name" | sed 's/.*-\(arm64\|armv7\|amd64\|i386\|mips\)-//')"
+            tag="$slug-slim-$version"
+            if [ ! -d "artifacts/$slug-arm64-$version" ] || [ ! -d "artifacts/$slug-amd64-$version" ]; then
+              echo "$tag 主流架构不齐，跳过发布，旧版保留。"
+              continue
+            fi
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$tag" "$dir"* --repo "$GITHUB_REPOSITORY" --clobber
+            else
+              gh release create "$tag" "$dir"* --repo "$GITHUB_REPOSITORY" \
+                --title "$slug-slim $version" \
+                --notes "$slug 精简构建 $version（非官方发行版）。上游与许可证、砍了什么保留什么见仓内 components/$slug/README.md。RuiNyanRouter Extras 卡按需拉取（镜像优先、sha256 校验），不用可删。"
+            fi
+          done
