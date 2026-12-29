@@ -1,8 +1,10 @@
 name: build-extras
 
 # 不在每次 push 时跑：手动触发 / 打 extras-* tag / 每周查上游新版。
-# 有新版才构建发布、没新版不跑空包；构建失败保留旧版不覆盖
-# （release 只在全部架构构建成功后才发布）。
+# 有新版才构建发布、没新版不跑空包；构建失败保留旧版不覆盖。
+# 单个组件/架构失败不拖垮全批：release 用 always() 先把
+# 主流架构（arm64+amd64）齐了的组件发了，缺的跳过留旧版。
+# 编不出的架构在 components.json 的 arches 里明说、不进矩阵。
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +13,7 @@ on:
         required: false
         default: ""
       version:
-        description: "上游版本（留空=上游最新）"
+        description: "上游版本（留空=上游最新/锁定版）"
         required: false
         default: ""
   push:
@@ -38,9 +40,13 @@ jobs:
           include="$(jq -c --arg only "$ONLY" \
             '[.components[] | select(.status=="available")
               | select($only=="" or .slug==$only)
-              | {slug, upstream}]' components.json)"
+              | . as $c | .arches[]
+              | {slug:$c.slug, upstream:$c.upstream, arch:.,
+                 pinned_version:($c.pinned_version // ""),
+                 version_source:($c.version_source // "github-release"),
+                 toolchain:($c.toolchain // "go")}]' components.json)"
           echo "include=$include" >> "$GITHUB_OUTPUT"
-          echo "$include"
+          echo "$include" | jq 'length'
 
   build:
     needs: matrix
@@ -49,31 +55,65 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        component: ${{ fromJson(needs.matrix.outputs.include) }}
-        arch: [arm64, armv7, amd64, i386, mips]
+        include: ${{ fromJson(needs.matrix.outputs.include) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version: stable
-      - name: Install UPX and cross tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq upx-ucl musl-tools
-      - name: Check upstream version
+      - name: Install UPX and base tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq upx-ucl musl-tools cmake flex bison \
+            protobuf-compiler pkg-config
+      - name: Install zig (C/Rust cross toolchain)
+        if: matrix.toolchain == 'zig' || matrix.toolchain == 'rust'
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+      - name: Install Rust toolchain
+        if: matrix.toolchain == 'rust'
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install Node 24 + pnpm (filebrowser frontend)
+        if: matrix.toolchain == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Enable pnpm
+        if: matrix.toolchain == 'node'
+        run: corepack enable && corepack prepare pnpm@latest --activate
+      - name: Resolve upstream version
         id: v
         env:
           GH_TOKEN: ${{ github.token }}
-          UPSTREAM: ${{ matrix.component.upstream }}
-          SLUG: ${{ matrix.component.slug }}
+          UPSTREAM: ${{ matrix.upstream }}
+          SLUG: ${{ matrix.slug }}
+          PINNED: ${{ matrix.pinned_version }}
+          SOURCE: ${{ matrix.version_source }}
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -eu
+          version=""
           if [ -n "$INPUT_VERSION" ]; then
             version="$INPUT_VERSION"
+          elif [ "$SOURCE" = "pinned" ]; then
+            version="$PINNED"
+            echo "$SLUG 用锁定版 $version（version_source=pinned）"
           elif [ -n "$UPSTREAM" ]; then
-            version="$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)"
+            version="$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name 2>/dev/null || true)"
+            if [ -z "$version" ]; then
+              version="$PINNED"
+              echo "$SLUG 上游最新版查不到，回退锁定版 $version"
+            fi
           else
+            version="$PINNED"
+          fi
+          if [ -z "$version" ]; then
+            echo "$SLUG 没有可用版本号，跳过。" >&2
             echo "needed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          version="${version#app/}"
+          version="$(printf '%s' "$version" | tr '/' '-')"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "schedule" ] && \
              gh release view "$SLUG-slim-$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -82,20 +122,23 @@ jobs:
           else
             echo "needed=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Build slim ${{ matrix.component.slug }} ${{ matrix.arch }}
+      - name: Build slim ${{ matrix.slug }} ${{ matrix.arch }}
         if: steps.v.outputs.needed == 'true'
         run: |
-          sh "components/${{ matrix.component.slug }}/build.sh" \
+          sh "components/${{ matrix.slug }}/build.sh" \
             "${{ steps.v.outputs.version }}" "${{ matrix.arch }}" dist
           ls -lh dist
+          test -n "$(ls dist)" || { echo "dist 为空，构建没产出" >&2; exit 1; }
       - uses: actions/upload-artifact@v4
         if: steps.v.outputs.needed == 'true'
         with:
-          name: ${{ matrix.component.slug }}-${{ matrix.arch }}-${{ steps.v.outputs.version }}
+          name: ${{ matrix.slug }}-${{ matrix.arch }}-${{ steps.v.outputs.version }}
           path: dist/*
+          if-no-files-found: error
 
   release:
     needs: build
+    if: always() && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -106,6 +149,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
+          if [ ! -d artifacts ] || [ -z "$(ls artifacts 2>/dev/null)" ]; then
+            echo "没有任何构建产物，跳过发布（旧版保留）。"
+            exit 0
+          fi
           for dir in artifacts/*/; do
             [ -d "$dir" ] || continue
             name="$(basename "$dir")"
