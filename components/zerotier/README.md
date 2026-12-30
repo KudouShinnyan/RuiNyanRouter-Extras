@@ -49,7 +49,7 @@ GitHub Actions 定时查上游 GitHub release（X.Y.Z），有新版才跑 `buil
 | 1,901,352 B | 607,616 B | 607,577 B |
 
 架构：`build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]`，
-产出 `zerotier-slim-<arch>-<版本>` + `.sha256`（UPX 二进制直发、不打包 gz）。i386 不支持（上游 make-linux.mk 架构探测认不出 zig 的 x86 目标名，脚本明说报错）；amd64 已实测，arm64/armv7/mips 脚本支持、未逐个实测。
+产出 `zerotier-slim-<arch>` + `.sha256`（UPX 二进制直发、不打包 gz）。i386 不支持（上游 make-linux.mk 架构探测认不出 zig 的 x86 目标名，脚本明说报错）；amd64 已实测，arm64/armv7/mips 脚本支持、未逐个实测。
 
 
 ## 状态

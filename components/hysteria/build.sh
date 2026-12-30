@@ -34,7 +34,7 @@ trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 hysteria $TAG 源码（未修改）…"
 git clone --depth 1 --branch "$TAG" https://github.com/HyNetworks/hysteria.git "$WORK/src" 2>&1 | tail -2
 cd "$WORK/src"
-BIN="hysteria-slim-$ARCH-$VERSION"
+BIN="hysteria-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 PKG="github.com/apernet/hysteria/app/v2/cmd"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \

@@ -28,7 +28,7 @@ trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 cloudflared $VERSION 源码（未修改）…"
 git clone --depth 1 --branch "$VERSION" https://github.com/cloudflare/cloudflared.git "$WORK/src" 2>&1 | tail -2
 cd "$WORK/src"
-BIN="cloudflared-slim-$ARCH-$VERSION"
+BIN="cloudflared-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOFIPS140=off GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -mod=readonly -trimpath -buildvcs=false \

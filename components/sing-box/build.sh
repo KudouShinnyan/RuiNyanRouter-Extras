@@ -34,7 +34,7 @@ trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 sing-box $VERSION 源码（未修改，只减构建标签）…"
 git clone --depth 1 --branch "$VERSION" https://github.com/SagerNet/sing-box.git "$WORK/src" 2>&1 | tail -2
 cd "$WORK/src"
-BIN="sing-box-slim-$ARCH-$VERSION"
+BIN="sing-box-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH 精简标签）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -tags "with_quic,with_utls,with_clash_api,with_wireguard,with_acme,http2legacy,badlinkname,tfogo_checklinkname0" \

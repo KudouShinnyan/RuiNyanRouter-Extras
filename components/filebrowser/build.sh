@@ -50,7 +50,7 @@ find dist -name '*.map' -delete
 test -f dist/index.html || { echo "前端构建没产出 dist/index.html" >&2; exit 1; }
 echo "frontend_dist_bytes=$(du -sb dist | cut -f1)"
 cd "$WORK/src"
-BIN="filebrowser-slim-$ARCH-$VERSION"
+BIN="filebrowser-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false \

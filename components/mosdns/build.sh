@@ -27,7 +27,7 @@ trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 mosdns $VERSION 源码（未修改）…"
 git clone --depth 1 --branch "$VERSION" https://github.com/IrineSistiana/mosdns.git "$WORK/src" 2>&1 | tail -2
 cd "$WORK/src"
-BIN="mosdns-slim-$ARCH-$VERSION"
+BIN="mosdns-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false \

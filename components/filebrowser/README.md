@@ -57,7 +57,7 @@ pnpm >= 10（脚本会自动试 `corepack pnpm`）。
 
 ## 成品与构建
 
-Releases 里 `filebrowser-slim-<架构>-<版本>` + `.sha256`，
+Releases 里 `filebrowser-slim-<架构>` + `.sha256`，
 架构 arm64 / armv7 / amd64 / i386 / mipsle（mips 入参归一为
 mipsle 软浮点）。其中只有 amd64 在本机实测过，其余架构
 脚本支持但未逐一真机构建验证。

@@ -6,7 +6,7 @@
 # 在 web/*/dist 不存在时也是自动加 noweb）。代理协议、加密压缩、
 # STCP/XTCP、visitor 等核心功能全保留。-trimpath -ldflags '-s -w'，
 # 有 UPX 再压。源码未修改，对应上游同版本 tag。
-# 产出一个包：frp-slim-<架构>-<版本>.tar，里面是 tar 打的
+# 产出一个包：frp-slim-<架构>.tar，里面是 tar 打的
 # frpc + frps 两个二进制（tar -xf 解开），外加 .sha256。
 # 成品只进 Releases 不入仓。
 set -eu
@@ -44,7 +44,7 @@ for side in frpc frps; do
   fi
   echo "${side}_bin_bytes=$(wc -c < "$WORK/pkg/$side")"
 done
-BIN="frp-slim-$ARCH-$VERSION"
+BIN="frp-slim-$ARCH"
 ( cd "$WORK/pkg" && tar -cf "$OUT/$BIN.tar" frpc frps )
 ( cd "$OUT" && sha256sum "$BIN.tar" > "$BIN.tar.sha256" )
 echo "asset_bytes=$(wc -c < "$OUT/$BIN.tar")"

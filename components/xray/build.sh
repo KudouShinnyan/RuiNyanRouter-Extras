@@ -31,7 +31,7 @@ trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 Xray-core $VERSION 源码（未修改）…"
 git clone --depth 1 --branch "$VERSION" https://github.com/XTLS/Xray-core.git "$WORK/src" 2>&1 | tail -2
 cd "$WORK/src"
-BIN="xray-slim-$ARCH-$VERSION"
+BIN="xray-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false ${GCFLAGS:+-gcflags="$GCFLAGS"} \

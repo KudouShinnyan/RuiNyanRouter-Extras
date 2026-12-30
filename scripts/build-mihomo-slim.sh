@@ -27,7 +27,7 @@ trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 mihomo $VERSION 源码（未修改，只减构建标签）…"
 git clone --depth 1 --branch "$VERSION" https://github.com/MetaCubeX/mihomo.git "$WORK/src" 2>&1 | tail -2
 cd "$WORK/src"
-BIN="clash-mihomo-slim-$ARCH-$VERSION"
+BIN="clash-mihomo-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH 精简标签）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -tags "no_tailscale,no_zerotier,no_easytier,no_naive,with_low_memory" \

@@ -70,5 +70,8 @@ grep -q 'CGO_ENABLED=1' "$ROOT/components/syncthing/build.sh" \
   && ok "syncthing mips 走 CGO sqlite" || bad "syncthing mips CGO"
 grep -q 'atomic_shim' "$ROOT/components/transmission/build.sh" \
   && ok "transmission mips atomic shim" || bad "transmission mips shim"
+! grep -rq 'BIN="[^"]*\$VERSION"' "$ROOT/components" "$ROOT/scripts" \
+  && ! grep -rq 'slim-<[^>]*>-<版本>' "$ROOT/README.md" "$ROOT/components" \
+  && ok "资产名无版本号（组件-slim-架构，版本号只在 Release 标题/Tag）" || bad "资产名带版本号"
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]

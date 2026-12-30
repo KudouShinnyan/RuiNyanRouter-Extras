@@ -29,7 +29,7 @@ trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 gost $VERSION 源码（未修改）…"
 git clone --depth 1 --branch "$VERSION" https://github.com/go-gost/gost.git "$WORK/src" 2>&1 | tail -2
 cd "$WORK/src"
-BIN="gost-slim-$ARCH-$VERSION"
+BIN="gost-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false \

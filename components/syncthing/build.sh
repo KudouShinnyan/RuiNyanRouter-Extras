@@ -39,7 +39,7 @@ trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 syncthing $VERSION 源码（未修改）…"
 git clone --depth 1 --branch "$VERSION" https://github.com/syncthing/syncthing.git "$WORK/src" 2>&1 | tail -2
 cd "$WORK/src"
-BIN="syncthing-slim-$ARCH-$VERSION"
+BIN="syncthing-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH，no-upgrade，保留 GUI+QUIC）…"
 # build.go 会先把 gui/ 生成内嵌资源（lib/api/auto/gui.files.go）再构建。
 # 先把 build.go 编成宿主机工具再跑：mips 时 CGO/CC 是交叉的，

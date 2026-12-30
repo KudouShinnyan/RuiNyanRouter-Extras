@@ -68,7 +68,7 @@ ASS 字幕渲染不可用或降级，老浏览器打不开；其余与上游
 
 ## 成品与构建
 
-Releases 里 `openlist-slim-<架构>-<版本>` + `.sha256`，
+Releases 里 `openlist-slim-<架构>` + `.sha256`，
 架构 arm64 / armv7 / amd64 / i386 / mipsle（mips 入参归一为
 mipsle 软浮点）。其中只有 amd64 在本机实测过，其余架构
 脚本支持但未逐一真机构建验证；mipsle 尤其存疑：上游

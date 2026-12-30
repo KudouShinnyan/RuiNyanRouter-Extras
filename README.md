@@ -55,7 +55,7 @@ sh tools/clash-card/clash-card.sh uninstall-core --confirm --purge-config  # 连
 ```
 
 手动拉也可以：到 Releases 下对应架构的
-`clash-mihomo-slim-<架构>-<版本>` 和同名 `.sha256`，
+`clash-mihomo-slim-<架构>` 和同名 `.sha256`，
 校验通过后 chmod +x 放到路由器 `/data/clash-bin/mihomo`。
 
 拉取走镜像站优先、直连兜底（跟 RuiNyanRouter 其他脚本一样，

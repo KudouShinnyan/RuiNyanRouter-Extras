@@ -67,7 +67,7 @@
 sh components/adguardhome/build.sh v1.0.3 arm64   # 架构 arm64/armv7/amd64
 ```
 
-产出 `adguardhome-slim-<架构>-<版本>` + 同名 `.sha256` 到输出目录
+产出 `adguardhome-slim-<架构>` + 同名 `.sha256` 到输出目录
 （默认 `dist/`），并打印 raw/upx/gz 字节数。需要本机有 Go
 （不需要 Node/npm，前端不构建）；有 UPX 就自动压，
 没有就保留未压缩版（体积大得多）。

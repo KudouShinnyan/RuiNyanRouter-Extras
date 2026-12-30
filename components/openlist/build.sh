@@ -60,7 +60,7 @@ rm -rf public/dist/static/monaco-editor \
 find public/dist -name '*legacy*' -type f -delete
 find public/dist -name '*.map' -delete
 echo "frontend_dist_bytes=$(du -sb public/dist | cut -f1)"
-BIN="openlist-slim-$ARCH-$VERSION"
+BIN="openlist-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH，tags jsoniter）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -tags jsoniter -trimpath -buildvcs=false \

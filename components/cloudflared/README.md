@@ -51,7 +51,7 @@ mipsle 支持存疑），编不出就明说、不冒充。
 
 ## 成品与构建
 
-Releases 里 `cloudflared-slim-<架构>-<版本>` + `.sha256`，
+Releases 里 `cloudflared-slim-<架构>` + `.sha256`，
 架构 arm64 / armv7 / amd64 / i386 / mipsle（mips 入参归一为
 mipsle 软浮点）。其中只有 amd64 在本机实测过，其余架构
 脚本支持但未逐一真机构建验证，mipsle 尤其存疑（见上）。

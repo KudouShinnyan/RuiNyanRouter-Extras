@@ -60,7 +60,7 @@ export CARGO_PROFILE_RELEASE_PANIC=abort
 export CARGO_PROFILE_RELEASE_STRIP=true
 SLUG="shadowsocks-rust"
 pack_one() {
-  BIN="$SLUG-slim-$ARCH-$VERSION"
+  BIN="$SLUG-slim-$ARCH"
   cp "$1" "$WORK/$BIN"; chmod +x "$WORK/$BIN"
   raw_size="$(wc -c < "$WORK/$BIN")"
   if command -v upx >/dev/null 2>&1; then
@@ -86,7 +86,7 @@ pack_tar() {
     if [ -L "$PKGDIR/$f" ]; then sz=0; elif [ -d "$PKGDIR/$f" ]; then sz="$(du -sb "$PKGDIR/$f" | cut -f1)"; else sz="$(wc -c < "$PKGDIR/$f")"; fi; bin_size=$((bin_size+sz))
     echo "${f}_bin_bytes=$sz"
   done
-  BIN="$SLUG-slim-$ARCH-$VERSION"
+  BIN="$SLUG-slim-$ARCH"
   ( cd "$PKGDIR" && tar -cf "$OUT/$BIN.tar" "$@" )
   ( cd "$OUT" && sha256sum "$BIN.tar" > "$BIN.tar.sha256" )
   echo "raw_bytes=$raw_size"; echo "bin_bytes=$bin_size"

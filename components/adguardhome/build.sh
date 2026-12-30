@@ -44,7 +44,7 @@ DNS 过滤等功能和 /control/* HTTP API 都在。
 需要网页界面请换官方完整版。</p>
 </body></html>
 HTML
-BIN="adguardhome-slim-$ARCH-$VERSION"
+BIN="adguardhome-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH 无前端）…"
 VPKG="github.com/AdguardTeam/AdGuardHome/internal/version"
 COMMITTIME="$(git log -1 --pretty=%ct)"

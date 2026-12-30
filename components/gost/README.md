@@ -50,7 +50,7 @@
 
 ## 成品与构建
 
-Releases 里 `gost-slim-<架构>-<版本>` + `.sha256`，
+Releases 里 `gost-slim-<架构>` + `.sha256`，
 架构 arm64 / armv7 / amd64 / i386 / mipsle（mips 入参归一为
 mipsle 软浮点；上游官方也发 linux-386/mipsle 包）。其中
 只有 amd64 在本机实测过，其余架构脚本支持但未逐一

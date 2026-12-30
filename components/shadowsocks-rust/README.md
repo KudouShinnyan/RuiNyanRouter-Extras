@@ -48,7 +48,7 @@ GitHub Actions 定时查上游 GitHub release（vX.Y.Z），有新版才跑 `bui
 | gz 资产合计 | | 5,031,224 B |
 
 架构：`build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]`，
-产出 `shadowsocks-rust-slim-<arch>-<版本>.tar` + `.sha256`（UPX 二进制 tar 打包、不 gzip）。mips 不支持（Rust mipsel-unknown-linux-musl 是 tier 3、无预编译 std，脚本明说报错）；amd64 已实测，arm64/armv7/i386 脚本支持、未逐个实测。
+产出 `shadowsocks-rust-slim-<arch>.tar` + `.sha256`（UPX 二进制 tar 打包、不 gzip）。mips 不支持（Rust mipsel-unknown-linux-musl 是 tier 3、无预编译 std，脚本明说报错）；amd64 已实测，arm64/armv7/i386 脚本支持、未逐个实测。
 
 
 ## 状态
