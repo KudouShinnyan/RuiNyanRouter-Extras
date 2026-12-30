@@ -37,7 +37,7 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 <tr><td>udpxy</td><td>已实装</td><td>1.0-25.2，0.06MB</td></tr>
 <tr><td>miniDLNA</td><td>部分</td><td>依赖链与收益不匹配，只评估未出包</td></tr>
 <tr><td>WireGuard 工具</td><td>已实装</td><td>v1.0.20260223，1.2MB；内核模块依赖固件，只精简 wg 工具部分</td></tr>
-<tr><td>mihoyo-redeem</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：米哈游四款自动兑换一个二进制四款，巡查官方源、新码自动兑、cookie 邮件登记、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
+<tr><td>mihoyo-helper</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：米哈游四款自动兑换+每日签到一个二进制四款，巡查官方源、新码自动兑、cookie 邮件登记、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td>wos-redeem</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：寒霜启示录+无尽冬日自动兑换一个二进制两款，巡查兑换码源、新码自动兑、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 </table>
 

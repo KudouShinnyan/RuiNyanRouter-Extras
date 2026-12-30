@@ -75,15 +75,15 @@ grep -q 'atomic_shim' "$ROOT/components/transmission/build.sh" \
 ! grep -rq 'BIN="[^"]*\$VERSION"' "$ROOT/components" "$ROOT/scripts" \
   && ! grep -rq 'slim-<[^>]*>-<版本>' "$ROOT/README.md" "$ROOT/components" \
   && ok "资产名无版本号（组件-slim-架构，版本号只在 Release 标题/Tag）" || bad "资产名带版本号"
-grep -q '"slug": "mihoyo-redeem"' "$ROOT/components.json" \
-  && grep -q '自动兑换登记' "$ROOT/components/mihoyo-redeem/mail.go" \
-  && grep -q 'mihoyo-redeem' "$ROOT/README.md" \
-  && ok "mihoyo-redeem 自研组件登记+邮件登记+README 行" || bad "mihoyo-redeem 组件登记"
+grep -q '"slug": "mihoyo-helper"' "$ROOT/components.json" \
+  && grep -q '自动兑换登记' "$ROOT/components/mihoyo-helper/mail.go" \
+  && grep -q 'mihoyo-helper' "$ROOT/README.md" \
+  && ok "mihoyo-helper 自研组件登记+邮件登记+README 行" || bad "mihoyo-helper 组件登记"
 grep -q '"slug": "wos-redeem"' "$ROOT/components.json" \
   && grep -q '自动兑换登记' "$ROOT/components/wos-redeem/mail.go" \
   && grep -q 'wos-redeem' "$ROOT/README.md" \
   && ok "wos-redeem 自研组件登记+邮件登记+README 行" || bad "wos-redeem 组件登记"
-for s in wos-redeem mihoyo-redeem; do
+for s in wos-redeem mihoyo-helper; do
   grep -q '"windows-arm"' "$ROOT/components.json" \
     && grep -q '"darwin-amd64"' "$ROOT/components.json" \
     && [ -f "$ROOT/components/$s/lock_windows.go" ] \
