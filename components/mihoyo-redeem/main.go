@@ -19,7 +19,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -162,20 +161,15 @@ func saveCfg(c *Config) error {
 	if err := os.WriteFile(tmp, b, 0o600); err != nil {
 		return err
 	}
-	return os.Rename(tmp, cfgPath())
+	if err := os.Rename(tmp, cfgPath()); err != nil {
+		// Windows 上 Rename 不覆盖已存在文件，先删旧再换
+		os.Remove(cfgPath())
+		return os.Rename(tmp, cfgPath())
+	}
+	return nil
 }
 
 func (c *Config) game(g string) *GameCfg { return c.Games[g] }
-
-func lock() func() {
-	os.MkdirAll(dir, 0o700)
-	f, err := os.OpenFile(filepath.Join(dir, ".lock"), os.O_CREATE|os.O_RDWR, 0o600)
-	if err != nil {
-		return func() {}
-	}
-	syscall.Flock(int(f.Fd()), syscall.LOCK_EX)
-	return func() { syscall.Flock(int(f.Fd()), syscall.LOCK_UN); f.Close() }
-}
 
 // ---------- 抓取与解析 ----------
 

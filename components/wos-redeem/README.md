@@ -36,13 +36,14 @@
 ## 成品与构建
 
 Releases 里 `wos-redeem-slim-<架构>` + `.sha256`，资产名无版本号。
-架构 arm64 / armv7 / amd64 / i386 / mips（mipsle 软浮点）。
+架构 Linux arm64 / armv7 / amd64 / i386 / mips（mipsle 软浮点）、
+Windows amd64 / arm64 / i386 / arm（.exe）、macOS darwin amd64 / arm64。
 本地已试编 arm64 + i386 + amd64（UPX 后约 2.0-2.3MB），
 amd64 成品实测 `version`/`status`/`poll` 正常；其余架构脚本支持，
 真机装包待 Release 发布后验证。
 
 ```sh
-sh build.sh v0.1.0 arm64   # 架构 arm64/armv7/amd64/i386/mips
+sh build.sh v0.1.0 arm64   # 架构见上，windows-*/darwin-* 同理
 ```
 
 ## 非路由器跑法（普通 Linux / NAS / 小主机）
@@ -96,3 +97,45 @@ PushPlus 通知，自己写一份 `notify.conf` 用 `-notify-conf` 指过去，
 `webhook_url=...`、`telegram_enabled=1`、`telegram_token=...`、
 `telegram_chat_id=...`、`pushplus_enabled=1`、`pushplus_token=...`），
 文件权限 600。
+
+## Windows / macOS 跑法
+
+Windows 版四架构：`wos-redeem-slim-windows-amd64.exe`（普通电脑）、
+`windows-arm64`（ARM 版 Windows）、`windows-i386`（32 位）、
+`windows-arm`（32 位 ARM 老设备）。macOS 版两架构：
+`wos-redeem-slim-darwin-arm64`（Apple 芯片）、`darwin-amd64`（Intel）。
+都在 Releases 里，资产名无版本号、Tag 带版本，`.sha256` 同名附带。
+
+Windows（PowerShell，amd64 为例，其余架构换文件名）：
+
+```powershell
+curl.exe -LO https://github.com/KudouShinnyan/RuiNyanRouter-Extras/releases/download/wos-redeem-slim-v0.1.0/wos-redeem-slim-windows-amd64.exe
+curl.exe -LO https://github.com/KudouShinnyan/RuiNyanRouter-Extras/releases/download/wos-redeem-slim-v0.1.0/wos-redeem-slim-windows-amd64.exe.sha256
+Get-FileHash .\wos-redeem-slim-windows-amd64.exe -Algorithm SHA256   # 与 .sha256 里对一下
+Rename-Item wos-redeem-slim-windows-amd64.exe wos-redeem.exe
+.\wos-redeem.exe -dir $env:APPDATA\wos-redeem status
+.\wos-redeem.exe -dir $env:APPDATA\wos-redeem enable --game wos
+.\wos-redeem.exe -dir $env:APPDATA\wos-redeem poll --game wos
+```
+
+登记、手动兑、邮件登记命令与上面 Linux 版一致，把 `./wos-redeem` 换成
+`.\wos-redeem.exe`、`~/.config/wos-redeem` 换成 `$env:APPDATA\wos-redeem` 即可
+（或设环境变量 `WOS_REDEEM_DIR` 指到配置目录，之后可省 `-dir`）。
+定时用任务计划程序：`schtasks /Create /SC MINUTE /MO 5 /TN wos-redeem-poll /TR "\"%CD%\wos-redeem.exe\" -dir \"%APPDATA%\wos-redeem\" poll --game wos"`，
+扫信同理再建一条 `mail-scan`。首次运行 SmartScreen 拦就点
+「更多信息 → 仍要运行」（没买代码签名证书）。
+
+macOS（终端，Apple 芯片为例，Intel 换 darwin-amd64）：
+
+```sh
+curl -LO https://github.com/KudouShinnyan/RuiNyanRouter-Extras/releases/download/wos-redeem-slim-v0.1.0/wos-redeem-slim-darwin-arm64
+curl -LO https://github.com/KudouShinnyan/RuiNyanRouter-Extras/releases/download/wos-redeem-slim-v0.1.0/wos-redeem-slim-darwin-arm64.sha256
+shasum -a 256 -c wos-redeem-slim-darwin-arm64.sha256
+chmod +x wos-redeem-slim-darwin-arm64
+xattr -d com.apple.quarantine wos-redeem-slim-darwin-arm64   # 去下载隔离标记，不然 Gatekeeper 拦
+mv wos-redeem-slim-darwin-arm64 wos-redeem
+./wos-redeem -dir ~/.config/wos-redeem status
+./wos-redeem -dir ~/.config/wos-redeem poll --game wos
+```
+
+其余命令与定时（cron / launchd）同 Linux 版。

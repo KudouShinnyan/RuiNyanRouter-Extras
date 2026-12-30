@@ -37,8 +37,8 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 <tr><td>udpxy</td><td>已实装</td><td>1.0-25.2，0.06MB</td></tr>
 <tr><td>miniDLNA</td><td>部分</td><td>依赖链与收益不匹配，只评估未出包</td></tr>
 <tr><td>WireGuard 工具</td><td>已实装</td><td>v1.0.20260223，1.2MB；内核模块依赖固件，只精简 wg 工具部分</td></tr>
-<tr><td>mihoyo-redeem</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：米哈游四款自动兑换一个二进制四款，巡查官方源、新码自动兑、cookie 邮件登记、通知走路由器提醒通道</td></tr>
-<tr><td>wos-redeem</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：寒霜启示录+无尽冬日自动兑换一个二进制两款，巡查兑换码源、新码自动兑、通知走路由器提醒通道</td></tr>
+<tr><td>mihoyo-redeem</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：米哈游四款自动兑换一个二进制四款，巡查官方源、新码自动兑、cookie 邮件登记、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
+<tr><td>wos-redeem</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：寒霜启示录+无尽冬日自动兑换一个二进制两款，巡查兑换码源、新码自动兑、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 </table>
 
 跟随上游：Actions 每周查上游 release/tag，有新版才构建发布、没新版不跑空包，版本锁定可复现，构建失败保留旧版。架构矩阵 arm64/armv7/amd64/i386/mips，能编才编、编不出明说（各组件 README 写清未验架构）。极限精简不砍常用功能：协议/传输/规则/控制器/日志/证书/IPv6/UDP 逐项核过，拿回只增一点体积的已拿回（如 sing-box WireGuard+ACME +0.44MB、Syncthing QUIC +0.49MB）。

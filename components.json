@@ -440,7 +440,13 @@
     "armv7",
     "amd64",
     "i386",
-    "mips"
+    "mips",
+    "windows-amd64",
+    "windows-arm64",
+    "windows-i386",
+    "windows-arm",
+    "darwin-amd64",
+    "darwin-arm64"
    ]
   },
   {
@@ -456,7 +462,13 @@
     "armv7",
     "amd64",
     "i386",
-    "mips"
+    "mips",
+    "windows-amd64",
+    "windows-arm64",
+    "windows-i386",
+    "windows-arm",
+    "darwin-amd64",
+    "darwin-arm64"
    ]
   }
  ]

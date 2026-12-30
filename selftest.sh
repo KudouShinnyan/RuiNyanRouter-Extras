@@ -83,5 +83,15 @@ grep -q '"slug": "wos-redeem"' "$ROOT/components.json" \
   && grep -q '自动兑换登记' "$ROOT/components/wos-redeem/mail.go" \
   && grep -q 'wos-redeem' "$ROOT/README.md" \
   && ok "wos-redeem 自研组件登记+邮件登记+README 行" || bad "wos-redeem 组件登记"
+for s in wos-redeem mihoyo-redeem; do
+  grep -q '"windows-arm"' "$ROOT/components.json" \
+    && grep -q '"darwin-amd64"' "$ROOT/components.json" \
+    && [ -f "$ROOT/components/$s/lock_windows.go" ] \
+    && [ -f "$ROOT/components/$s/lock_unix.go" ] \
+    && grep -q 'Windows / macOS 跑法' "$ROOT/components/$s/README.md" \
+    && ok "$s Windows四架构+macOS双架构登记+锁拆分+README" || bad "$s Windows/macOS 版"
+done
+grep -q 'darwin-amd64' "$WF" && grep -q 'windows-arm' "$WF" \
+  && ok "Actions release 解析 windows/darwin 资产名" || bad "Actions windows/darwin 解析"
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]
