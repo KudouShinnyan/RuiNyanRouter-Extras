@@ -10,35 +10,36 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 
 ## 组件列表
 
-| 组件 | 状态 | 说明（amd64 实测二进制；砍/留细节见各组件 README） |
-|---|---|---|
-| 代理内核 mihomo | 已实装 | v1.19.36 五架构实测（arm64 8.7MB）；保留常用协议/规则/策略组/控制器，砍 gVisor TUN 与内嵌组网 |
-| sing-box | 已实装 | v1.14.12，11.2MB；保留 QUIC/uTLS/REALITY/控制器/WireGuard/ACME，砍 gVisor/内嵌组网 |
-| AdGuard Home | 已实装 | v1.0.3，8.3MB；砍网页前端（首次向导预置 yaml/API），DNS 过滤/DHCP/DoH/DoT 全留 |
-| Xray | 已实装 | v26.12.22，10.4MB；无功能标签不砍功能，strip+UPX，geo 数据不打包 |
-| Hysteria | 已实装 | v2.14.1，7.1MB；不砍功能，strip+UPX |
-| mosdns | 已实装 | v5.3.4，5.7MB；插件全留 |
-| SmartDNS | 已实装 | Release48.5，1.2MB |
-| frp | 已实装 | v0.73.0，11.3MB（frpc+frps）；砍 Web 面板（需前端构建、非核心），协议全留 |
-| cloudflared | 已实装 | 2026.12.2，7.6MB；隧道/QUIC/Access 全留 |
-| EasyTier | 已实装 | v2.7.2，6.6MB |
-| ZeroTier | 已实装 | 1.16.2，0.6MB；需 TUN/内核支持，固件没 TUN 用不了 |
-| aria2 | 已实装 | 1.37.0，2.2MB |
-| qBittorrent-nox | 部分 | Qt 依赖重、体积不适合小闪存，只评估未出包，下载用 aria2/Transmission |
-| Transmission | 已实装 | 4.1.5，3.9MB |
-| OpenList | 已实装 | v4.2.10，29.6MB 全仓最大，小闪存慎装（RAM 模式/外存）；驱动全留 |
-| FileBrowser | 已实装 | v2.63.23，12.5MB；上游已归档、无安全更新，不建议暴露公网 |
-| Syncthing | 已实装 | v2.2.0，11.9MB；GUI/QUIC/TCP/发现/中继全留，砍自升级 |
-| WebDAV | 已实装 | v0.49.0，1.7MB；极小实现，Samba 大包不硬塞（优先固件已装服务） |
-| shadowsocks-rust | 已实装 | v1.25.0，5.0MB |
-| iperf3 | 已实装 | 3.22.2，0.1MB |
-| tcpdump | 已实装 | 4.99.7，0.4MB；砍 ESP 解密（要 OpenSSL） |
-| ttyd | 已实装 | 1.7.7，0.6MB |
-| socat | 已实装 | 1.8.1.3，1.1MB |
-| gost | 已实装 | v3.3.3，12.5MB；协议全留 |
-| udpxy | 已实装 | 1.0-25.2，0.06MB |
-| miniDLNA | 部分 | 依赖链与收益不匹配，只评估未出包 |
-| WireGuard 工具 | 已实装 | v1.0.20260223，1.2MB；内核模块依赖固件，只精简 wg 工具部分 |
+<table>
+<tr><th width="170">组件</th><th width="90">状态</th><th>说明（amd64 实测二进制；砍/留细节见各组件 README）</th></tr>
+<tr><td>代理内核 mihomo</td><td>已实装</td><td>v1.19.36 五架构实测（arm64 8.7MB）；保留常用协议/规则/策略组/控制器，砍 gVisor TUN 与内嵌组网</td></tr>
+<tr><td>sing-box</td><td>已实装</td><td>v1.14.12，11.2MB；保留 QUIC/uTLS/REALITY/控制器/WireGuard/ACME，砍 gVisor/内嵌组网</td></tr>
+<tr><td>AdGuard Home</td><td>已实装</td><td>v1.0.3，8.3MB；砍网页前端（首次向导预置 yaml/API），DNS 过滤/DHCP/DoH/DoT 全留</td></tr>
+<tr><td>Xray</td><td>已实装</td><td>v26.12.22，10.4MB；无功能标签不砍功能，strip+UPX，geo 数据不打包</td></tr>
+<tr><td>Hysteria</td><td>已实装</td><td>v2.14.1，7.1MB；不砍功能，strip+UPX</td></tr>
+<tr><td>mosdns</td><td>已实装</td><td>v5.3.4，5.7MB；插件全留</td></tr>
+<tr><td>SmartDNS</td><td>已实装</td><td>Release48.5，1.2MB</td></tr>
+<tr><td>frp</td><td>已实装</td><td>v0.73.0，11.3MB（frpc+frps）；砍 Web 面板（需前端构建、非核心），协议全留</td></tr>
+<tr><td>cloudflared</td><td>已实装</td><td>2026.12.2，7.6MB；隧道/QUIC/Access 全留</td></tr>
+<tr><td>EasyTier</td><td>已实装</td><td>v2.7.2，6.6MB</td></tr>
+<tr><td>ZeroTier</td><td>已实装</td><td>1.16.2，0.6MB；需 TUN/内核支持，固件没 TUN 用不了</td></tr>
+<tr><td>aria2</td><td>已实装</td><td>1.37.0，2.2MB</td></tr>
+<tr><td>qBittorrent-nox</td><td>部分</td><td>Qt 依赖重、体积不适合小闪存，只评估未出包，下载用 aria2/Transmission</td></tr>
+<tr><td>Transmission</td><td>已实装</td><td>4.1.5，3.9MB</td></tr>
+<tr><td>OpenList</td><td>已实装</td><td>v4.2.10，29.6MB 全仓最大，小闪存慎装（RAM 模式/外存）；驱动全留</td></tr>
+<tr><td>FileBrowser</td><td>已实装</td><td>v2.63.23，12.5MB；上游已归档、无安全更新，不建议暴露公网</td></tr>
+<tr><td>Syncthing</td><td>已实装</td><td>v2.2.0，11.9MB；GUI/QUIC/TCP/发现/中继全留，砍自升级</td></tr>
+<tr><td>WebDAV</td><td>已实装</td><td>v0.49.0，1.7MB；极小实现，Samba 大包不硬塞（优先固件已装服务）</td></tr>
+<tr><td>shadowsocks-rust</td><td>已实装</td><td>v1.25.0，5.0MB</td></tr>
+<tr><td>iperf3</td><td>已实装</td><td>3.22.2，0.1MB</td></tr>
+<tr><td>tcpdump</td><td>已实装</td><td>4.99.7，0.4MB；砍 ESP 解密（要 OpenSSL）</td></tr>
+<tr><td>ttyd</td><td>已实装</td><td>1.7.7，0.6MB</td></tr>
+<tr><td>socat</td><td>已实装</td><td>1.8.1.3，1.1MB</td></tr>
+<tr><td>gost</td><td>已实装</td><td>v3.3.3，12.5MB；协议全留</td></tr>
+<tr><td>udpxy</td><td>已实装</td><td>1.0-25.2，0.06MB</td></tr>
+<tr><td>miniDLNA</td><td>部分</td><td>依赖链与收益不匹配，只评估未出包</td></tr>
+<tr><td>WireGuard 工具</td><td>已实装</td><td>v1.0.20260223，1.2MB；内核模块依赖固件，只精简 wg 工具部分</td></tr>
+</table>
 
 跟随上游：Actions 每周查上游 release/tag，有新版才构建发布、没新版不跑空包，版本锁定可复现，构建失败保留旧版。架构矩阵 arm64/armv7/amd64/i386/mips，能编才编、编不出明说（各组件 README 写清未验架构）。极限精简不砍常用功能：协议/传输/规则/控制器/日志/证书/IPv6/UDP 逐项核过，拿回只增一点体积的已拿回（如 sing-box WireGuard+ACME +0.44MB、Syncthing QUIC +0.49MB）。
 
