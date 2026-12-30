@@ -83,7 +83,13 @@ grep -q '"slug": "wos-redeem"' "$ROOT/components.json" \
   && grep -q '自动兑换登记' "$ROOT/components/wos-redeem/mail.go" \
   && grep -q 'wos-redeem' "$ROOT/README.md" \
   && ok "wos-redeem 自研组件登记+邮件登记+README 行" || bad "wos-redeem 组件登记"
-for s in wos-redeem mihoyo-helper; do
+grep -q '"slug": "subscribe-watch"' "$ROOT/components.json" \
+  && grep -q '"slug": "stock-watch"' "$ROOT/components.json" \
+  && grep -q '只提醒不下单' "$ROOT/components/stock-watch/main.go" \
+  && grep -q 'subscribe-watch' "$ROOT/README.md" \
+  && grep -q 'stock-watch' "$ROOT/README.md" \
+  && ok "subscribe-watch/stock-watch 自研组件登记+README 行" || bad "subscribe-watch/stock-watch 组件登记"
+for s in wos-redeem mihoyo-helper subscribe-watch stock-watch; do
   grep -q '"windows-arm"' "$ROOT/components.json" \
     && grep -q '"darwin-amd64"' "$ROOT/components.json" \
     && [ -f "$ROOT/components/$s/lock_windows.go" ] \
