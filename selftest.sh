@@ -101,3 +101,5 @@ grep -q 'darwin-amd64' "$WF" && grep -q 'windows-arm' "$WF" \
   && ok "Actions release 解析 windows/darwin 资产名" || bad "Actions windows/darwin 解析"
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]
+
+grep -q '"slug": "router-diag"' components.json && [ -f components/router-diag/main.go ] && ok "router-diag 组件登记" || bad "router-diag"
