@@ -9,8 +9,8 @@ grep -q 'RuiNyanRouter-Extras' "$ROOT/README.md" && grep -q '按需拉取' "$ROO
   && grep -q '不用可删' "$ROOT/README.md" && ok "README 组件仓口径" || bad "README 组件仓口径"
 ! grep -rq 'RuiNyanRouter-Components' "$ROOT" --exclude=selftest.sh \
   && ok "无 Components 旧名" || bad "无 Components 旧名"
-grep -q 'Copyright © KudouShinnyan (RuiNyan / 锐喵)' "$ROOT/README.md" \
-  && grep -q '品牌不随代码授权' "$ROOT/README.md" && ok "署名与品牌声明" || bad "署名与品牌声明"
+grep -q 'Copyright © KudouShinnyan (RuiNyan / 锐喵)' "$ROOT/NOTICE" \
+  && grep -q 'Brand notice' "$ROOT/NOTICE" && ok "署名与品牌声明" || bad "署名与品牌声明"
 grep -q 'GPL-3.0' "$ROOT/components/clash-mihomo/README.md" \
   && grep -q 'MetaCubeX/mihomo' "$ROOT/components/clash-mihomo/README.md" \
   && ok "mihomo 上游与许可证" || bad "mihomo 上游与许可证"
@@ -63,6 +63,8 @@ PYEOF
 grep -q 'melf' "$ROOT/components/easytier/build.sh" && grep -q 'melf' "$ROOT/components/webdav/build.sh" \
   && grep -q 'melf' "$ROOT/components/shadowsocks-rust/build.sh" \
   && ok "Rust i386 链接 -Wl,-melf_i386 过滤" || bad "Rust i386 melf 过滤"
+grep -q 'CARGO_FEATURE_PURE=1' "$ROOT/components/shadowsocks-rust/build.sh" \
+  && ok "shadowsocks i386 blake3 关 AVX512" || bad "shadowsocks i386 blake3"
 grep -q 'GCFLAGS=""' "$ROOT/components/xray/build.sh" \
   && ok "xray mips 去激进内联 gcflags" || bad "xray mips gcflags"
 grep -q 'CGO_ENABLED=1' "$ROOT/components/syncthing/build.sh" \

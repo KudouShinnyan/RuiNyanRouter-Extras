@@ -58,6 +58,12 @@ export CARGO_PROFILE_RELEASE_LTO=true
 export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
 export CARGO_PROFILE_RELEASE_PANIC=abort
 export CARGO_PROFILE_RELEASE_STRIP=true
+# i386：blake3 的 AVX512 C intrinsics 在 zig/clang 交叉编译下
+# evex512 target feature 对不上直接挂，32 位路由器也用不上
+# AVX512。blake3 的 pure feature 只影响其 build.rs（认
+# CARGO_FEATURE_PURE 环境变量），置上后不编 AVX512 C 代码，
+# SSE2/SSE4.1/AVX2 仍走 Rust intrinsics 运行时探测。
+if [ "$ARCH" = i386 ]; then export CARGO_FEATURE_PURE=1; fi
 SLUG="shadowsocks-rust"
 pack_one() {
   BIN="$SLUG-slim-$ARCH"
