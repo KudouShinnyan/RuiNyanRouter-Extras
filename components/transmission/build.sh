@@ -10,8 +10,8 @@
 # 交叉编译：zig cc -target <arch>-linux-musl 静态链接（musl），
 # -Os -ffunction-sections + --gc-sections + 链接期 -s 去符号，
 # 有 UPX 再压一层。需要本机有 zig（或 ZIG=/path/to/zig）、git；
-# 成品只进 Releases 不入仓，产出 .gz + .sha256 并打印
-# raw_bytes（strip 后、UPX 前）/bin_bytes（UPX 后）/gz_bytes。
+# 成品只进 Releases 不入仓，产出 UPX 二进制（多文件 .tar）+ .sha256 并打印
+# raw_bytes（strip 后、UPX 前）/bin_bytes（UPX 后）/asset_bytes。
 # EXTRAS_DEPS_PREFIX 可指向同架构预构建的依赖 prefix 复用
 # （含 include/ 与 lib/ 的静态库），不设则现场从源码编依赖。
 set -eu
@@ -68,14 +68,14 @@ pack_one() {
     upx --best --lzma -q "$WORK/$BIN" >/dev/null 2>&1 || echo "UPX 失败（该架构可能不支持），保留未压缩版。"
   fi
   bin_size="$(wc -c < "$WORK/$BIN")"
-  gzip -9 -c "$WORK/$BIN" > "$OUT/$BIN.gz"
-  ( cd "$OUT" && sha256sum "$BIN.gz" > "$BIN.gz.sha256" )
+  cp "$WORK/$BIN" "$OUT/$BIN"; chmod +x "$OUT/$BIN"
+  ( cd "$OUT" && sha256sum "$BIN" > "$BIN.sha256" )
   echo "raw_bytes=$raw_size"; echo "bin_bytes=$bin_size"
-  echo "gz_bytes=$(wc -c < "$OUT/$BIN.gz")"; echo "asset=$OUT/$BIN.gz"
-  cat "$OUT/$BIN.gz.sha256"
+  echo "asset_bytes=$(wc -c < "$OUT/$BIN")"; echo "asset=$OUT/$BIN"
+  cat "$OUT/$BIN.sha256"
 }
 pack_tar() {
-  # $1=包目录，其余=包内文件（相对路径）；逐个 UPX 后 tar+gzip
+  # $1=包目录，其余=包内文件（相对路径）；逐个 UPX 后 tar 打包（不 gzip）
   PKGDIR="$1"; shift
   raw_size=0; bin_size=0
   for f in "$@"; do
@@ -89,11 +89,11 @@ pack_tar() {
     echo "${f}_bin_bytes=$sz"
   done
   BIN="$SLUG-slim-$ARCH-$VERSION"
-  ( cd "$PKGDIR" && tar -cf - "$@" ) | gzip -9 > "$OUT/$BIN.gz"
-  ( cd "$OUT" && sha256sum "$BIN.gz" > "$BIN.gz.sha256" )
+  ( cd "$PKGDIR" && tar -cf "$OUT/$BIN.tar" "$@" )
+  ( cd "$OUT" && sha256sum "$BIN.tar" > "$BIN.tar.sha256" )
   echo "raw_bytes=$raw_size"; echo "bin_bytes=$bin_size"
-  echo "gz_bytes=$(wc -c < "$OUT/$BIN.gz")"; echo "asset=$OUT/$BIN.gz"
-  cat "$OUT/$BIN.gz.sha256"
+  echo "asset_bytes=$(wc -c < "$OUT/$BIN")"; echo "asset=$OUT/$BIN"
+  cat "$OUT/$BIN.sha256"
 }
 
 build_zlib() {

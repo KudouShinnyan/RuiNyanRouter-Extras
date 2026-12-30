@@ -59,7 +59,7 @@ panic=abort、UPX）。
 | 4,566,232 B | 1,720,272 B | 1,720,414 B |
 
 架构：`build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]`，
-产出 `webdav-slim-<arch>-<版本>.gz` + `.sha256`。mips 不支持（Rust mipsel-unknown-linux-musl 是 tier 3、无预编译 std，脚本明说报错）；amd64 已实测，arm64/armv7/i386 脚本支持、未逐个实测。
+产出 `webdav-slim-<arch>-<版本>` + `.sha256`（UPX 二进制直发、不打包 gz）。mips 不支持（Rust mipsel-unknown-linux-musl 是 tier 3、无预编译 std，脚本明说报错）；amd64 已实测，arm64/armv7/i386 脚本支持、未逐个实测。
 
 
 ## 状态

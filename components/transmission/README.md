@@ -58,7 +58,7 @@ HTTPS tracker 可能校验失败（装 ca-bundle 解决）。
 | gz 资产合计 | | 3,872,249 B |
 
 架构：`build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]`，
-产出 `transmission-slim-<arch>-<版本>.gz` + `.sha256`。amd64 已实测；arm64/armv7/i386/mips 脚本支持、未逐个实测。
+产出 `transmission-slim-<arch>-<版本>.tar` + `.sha256`（UPX 二进制 tar 打包、不 gzip）。amd64 已实测；arm64/armv7/i386/mips 脚本支持、未逐个实测。
 
 
 ## 状态

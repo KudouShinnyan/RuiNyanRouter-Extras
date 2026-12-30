@@ -10,8 +10,8 @@
 # 交叉编译：cargo + musl target，链接器用 zig cc（需 zig 在 PATH
 # 或 ZIG=/path/to/zig）；有 rustup 时自动 rustup target add。
 # mips 的 musl target 是 tier 3、没有预编译 std，编不出明说。
-# 成品只进 Releases 不入仓，产出 .gz + .sha256 并打印
-# raw_bytes（strip 后、UPX 前）/bin_bytes/gz_bytes。
+# 成品只进 Releases 不入仓，产出 UPX 二进制（多文件 .tar）+ .sha256 并打印
+# raw_bytes（strip 后、UPX 前）/bin_bytes/asset_bytes。
 set -eu
 VERSION="${1:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
 ARCH="${2:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
@@ -66,11 +66,11 @@ pack_one() {
     upx --best --lzma -q "$WORK/$BIN" >/dev/null 2>&1 || echo "UPX 失败（该架构可能不支持），保留未压缩版。"
   fi
   bin_size="$(wc -c < "$WORK/$BIN")"
-  gzip -9 -c "$WORK/$BIN" > "$OUT/$BIN.gz"
-  ( cd "$OUT" && sha256sum "$BIN.gz" > "$BIN.gz.sha256" )
+  cp "$WORK/$BIN" "$OUT/$BIN"; chmod +x "$OUT/$BIN"
+  ( cd "$OUT" && sha256sum "$BIN" > "$BIN.sha256" )
   echo "raw_bytes=$raw_size"; echo "bin_bytes=$bin_size"
-  echo "gz_bytes=$(wc -c < "$OUT/$BIN.gz")"; echo "asset=$OUT/$BIN.gz"
-  cat "$OUT/$BIN.gz.sha256"
+  echo "asset_bytes=$(wc -c < "$OUT/$BIN")"; echo "asset=$OUT/$BIN"
+  cat "$OUT/$BIN.sha256"
 }
 pack_tar() {
   PKGDIR="$1"; shift
@@ -86,11 +86,11 @@ pack_tar() {
     echo "${f}_bin_bytes=$sz"
   done
   BIN="$SLUG-slim-$ARCH-$VERSION"
-  ( cd "$PKGDIR" && tar -cf - "$@" ) | gzip -9 > "$OUT/$BIN.gz"
-  ( cd "$OUT" && sha256sum "$BIN.gz" > "$BIN.gz.sha256" )
+  ( cd "$PKGDIR" && tar -cf "$OUT/$BIN.tar" "$@" )
+  ( cd "$OUT" && sha256sum "$BIN.tar" > "$BIN.tar.sha256" )
   echo "raw_bytes=$raw_size"; echo "bin_bytes=$bin_size"
-  echo "gz_bytes=$(wc -c < "$OUT/$BIN.gz")"; echo "asset=$OUT/$BIN.gz"
-  cat "$OUT/$BIN.gz.sha256"
+  echo "asset_bytes=$(wc -c < "$OUT/$BIN")"; echo "asset=$OUT/$BIN"
+  cat "$OUT/$BIN.sha256"
 }
 add_target() {
   if command -v rustup >/dev/null 2>&1; then

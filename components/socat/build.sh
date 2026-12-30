@@ -67,10 +67,10 @@ pack_one() {
   fi
   bin_size="$(wc -c < "$WORK/$BIN")"
   cp "$WORK/$BIN" "$OUT/$BIN"; chmod +x "$OUT/$BIN"
-  ( cd "$OUT" && sha256sum "$BIN.tar" > "$BIN.tar.sha256" )
+  ( cd "$OUT" && sha256sum "$BIN" > "$BIN.sha256" )
   echo "raw_bytes=$raw_size"; echo "bin_bytes=$bin_size"
-  echo "asset_bytes=$(wc -c < "$OUT/$BIN.tar")"; echo "asset=$OUT/$BIN.tar"
-  cat "$OUT/$BIN.tar.sha256"
+  echo "asset_bytes=$(wc -c < "$OUT/$BIN")"; echo "asset=$OUT/$BIN"
+  cat "$OUT/$BIN.sha256"
 }
 pack_tar() {
   # $1=包目录，其余=包内文件（相对路径）；逐个 UPX 后 tar 打包（不 gzip）

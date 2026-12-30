@@ -43,7 +43,7 @@ fi
 upx_size="$(wc -c < "$WORK/$BIN")"
 cp "$WORK/$BIN" "$OUT/$BIN"; chmod +x "$OUT/$BIN"
 ( cd "$OUT" && sha256sum "$BIN" > "$BIN.sha256" )
-gz_size="$(wc -c < "$OUT/$BIN")"
+asset_size="$(wc -c < "$OUT/$BIN")"
 echo "raw_bytes=$raw_size"
 echo "bin_bytes=$upx_size"
 echo "asset_bytes=$gz_size"
