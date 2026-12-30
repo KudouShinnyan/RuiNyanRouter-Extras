@@ -49,5 +49,16 @@ for c in d["components"]:
 PY
 ! grep -rq 'gzip -9' "$ROOT/components" "$ROOT/scripts" "$WF" \
   && ok "成品不打包 gz（直发二进制/多文件 tar）" || bad "成品不打包 gz"
+! grep -rq 'gz_size' "$ROOT/components" "$ROOT/scripts" \
+  && ok "无 gz_size 残留变量（set -u 下会挂）" || bad "gz_size 残留"
+python3 - "$ROOT" <<'PYEOF' && ok "pack_tar 收尾引用 .tar 资产" || bad "pack_tar 收尾引用"
+import pathlib,sys
+for p in pathlib.Path(sys.argv[1]).glob('components/*/build.sh'):
+    lines=p.read_text().splitlines()
+    for i,l in enumerate(lines):
+        if 'tar -cf "$OUT/$BIN.tar"' in l:
+            tail='\n'.join(lines[i:i+6])
+            assert '"$OUT/$BIN")' not in tail and 'cat "$OUT/$BIN.sha256"' not in tail, p
+PYEOF
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]

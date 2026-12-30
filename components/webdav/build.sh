@@ -90,8 +90,8 @@ pack_tar() {
   ( cd "$PKGDIR" && tar -cf "$OUT/$BIN.tar" "$@" )
   ( cd "$OUT" && sha256sum "$BIN.tar" > "$BIN.tar.sha256" )
   echo "raw_bytes=$raw_size"; echo "bin_bytes=$bin_size"
-  echo "asset_bytes=$(wc -c < "$OUT/$BIN")"; echo "asset=$OUT/$BIN"
-  cat "$OUT/$BIN.sha256"
+  echo "asset_bytes=$(wc -c < "$OUT/$BIN.tar")"; echo "asset=$OUT/$BIN.tar"
+  cat "$OUT/$BIN.tar.sha256"
 }
 add_target() {
   if command -v rustup >/dev/null 2>&1; then
