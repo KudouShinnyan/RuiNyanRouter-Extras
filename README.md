@@ -4,9 +4,7 @@
 
 Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的，
 按需拉取、不用可删。本仓只放精简组件的构建脚本和说明，
-成品直发 UPX 二进制（多文件组件为 .tar，不打包 gz，路由器上不用先解压、闪存峰值不翻倍）只进 [Releases](https://github.com/KudouShinnyan/RuiNyanRouter-Extras/releases)，
-不直接入仓——这样 RuiNyanRouter 本体拉下来就能直接用，
-不会被大体积内核污染，Releases 里也不会混进本体源码包。
+成品为 UPX 二进制（多文件组件为 .tar），只进 [Releases](https://github.com/KudouShinnyan/RuiNyanRouter-Extras/releases)。
 
 ## 组件列表
 
