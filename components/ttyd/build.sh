@@ -132,6 +132,9 @@ set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
 set(BUILD_SHARED_LIBS OFF)
+# CMake 4 默认生成链接依赖文件 --dependency-file，zig ld 不认
+set(CMAKE_C_LINKER_DEPFILE_SUPPORTED FALSE)
+set(CMAKE_CXX_LINKER_DEPFILE_SUPPORTED FALSE)
 EOF
 }
 
@@ -147,12 +150,13 @@ build_cmake_dep() {
   cmake -S "$WORK/$name" -B "$WORK/$name-build" \
     -DCMAKE_TOOLCHAIN_FILE="$WORK/toolchain.cmake" \
     -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DBUILD_SHARED_LIBS=OFF "$@" >/dev/null
   cmake --build "$WORK/$name-build" -j"$JOBS" >/dev/null
   cmake --install "$WORK/$name-build" >/dev/null
 }
 [ -f "$PREFIX/lib/libuv.a" ] || build_cmake_dep libuv https://github.com/libuv/libuv.git "${LIBUV_VERSION:-v1.53.0}" -DBUILD_TESTING=OFF -DLIBUV_BUILD_SHARED=OFF
-[ -f "$PREFIX/lib/libjson-c.a" ] || build_cmake_dep json-c https://github.com/json-c/json-c.git "${JSONC_VERSION:-json-c-0.19-20260627}" -DBUILD_TESTING=OFF -DDISABLE_WERROR=ON
+[ -f "$PREFIX/lib/libjson-c.a" ] || build_cmake_dep json-c https://github.com/json-c/json-c.git "${JSONC_VERSION:-json-c-0.19-20260627}" -DBUILD_TESTING=OFF -DDISABLE_WERROR=ON -DBUILD_APPS=OFF
 [ -f "$PREFIX/lib/libmbedtls.a" ] || build_cmake_dep mbedtls https://github.com/Mbed-TLS/mbedtls.git "${MBEDTLS_VERSION:-v3.6.8}" \
   -DENABLE_PROGRAMS=OFF -DENABLE_TESTING=OFF -DUSE_SHARED_MBEDTLS_LIBRARY=OFF
 [ -f "$PREFIX/lib/libwebsockets.a" ] || build_cmake_dep libwebsockets https://github.com/warmcat/libwebsockets.git "${LWS_VERSION:-v4.3.10}" \
@@ -174,6 +178,7 @@ echo "拉上游 ttyd $VERSION 源码（未修改）…"
 git clone -q --depth 1 --branch "$VERSION" https://github.com/tsl0922/ttyd.git "$WORK/src"
 cmake -S "$WORK/src" -B "$WORK/build" -DCMAKE_TOOLCHAIN_FILE="$WORK/toolchain.cmake" \
   -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   -DCMAKE_EXE_LINKER_FLAGS="-s -static -Wl,--gc-sections" >/dev/null
 cmake --build "$WORK/build" -j"$JOBS" >/dev/null
 pack_one "$WORK/build/ttyd"

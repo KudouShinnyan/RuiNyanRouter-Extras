@@ -102,6 +102,10 @@ pack_tar() {
 
 echo "拉上游 ZeroTierOne $VERSION 源码（未修改）…"
 git clone -q --depth 1 --branch "$VERSION" https://github.com/zerotier/ZeroTierOne.git "$WORK/src"
+# zig cc 是 clang，VAES512 的 GCC target 属性在 clang 下少
+# evex512 直接编译失败（amd64 挂）；给 avx512 的 target 属性
+# 补上 evex512，VAES 快路保留
+sed -i 's/__target__("\([^"]*avx512[^"]*\)")/__target__("evex512,\1")/g' "$WORK/src/node/AES_aesni.cpp"
 make -C "$WORK/src" -j"$JOBS" one ZT_STATIC=1 ZT_EMBEDDED=1 ZT_SSO_SUPPORTED=0 \
   CC="$CC" CXX="$CXX" AR="$AR" RANLIB="$RANLIB" \
   CFLAGS="-Os -ffunction-sections -fdata-sections" \

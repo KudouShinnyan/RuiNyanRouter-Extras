@@ -40,7 +40,7 @@ cat > "$WORK/wrap/cc" <<EOF
 # 过滤掉它（真正的 target 已在下面写死）
 out=""
 for a in "\$@"; do
-  case "\$a" in --target=*unknown*) ;; *) out="\$out '\$a'" ;; esac
+  case "\$a" in --target=*unknown*|-mfix-cortex-*) ;; *) out="\$out '\$a'" ;; esac
 done
 eval exec "$ZIG" cc -target $ZIGTARGET -static \$out
 EOF

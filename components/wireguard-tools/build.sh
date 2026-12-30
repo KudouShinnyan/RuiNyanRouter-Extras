@@ -107,8 +107,14 @@ case "$ARCH" in
 esac
 echo "拉上游 wireguard-tools $VERSION 源码（未修改）…"
 git clone -q --depth 1 --branch "$VERSION" https://git.zx2c4.com/wireguard-tools "$WORK/src"
+# zig 自带 musl 的 linux/wireguard.h 偏旧，缺新版 wg-tools 用的
+# WGALLOWEDIP_A_FLAGS（内核 uapi 枚举值 4）；探一下缺了才补定义，
+# 头文件够新时不加，避免宏撞枚举声明
+WG_EXTRA_CFLAGS=""
+printf '#include <linux/wireguard.h>\nint main(void){return WGALLOWEDIP_A_FLAGS;}\n' > "$WORK/probe.c"
+"$CC" -fsyntax-only "$WORK/probe.c" 2>/dev/null || WG_EXTRA_CFLAGS="-DWGALLOWEDIP_A_FLAGS=4"
 make -C "$WORK/src/src" -j"$JOBS" wg \
-  CC="$CC" CFLAGS='-Os -ffunction-sections -fdata-sections -DRUNSTATEDIR=\"/var/run\"' \
+  CC="$CC" CFLAGS="-Os -ffunction-sections -fdata-sections -DRUNSTATEDIR=\\\"/var/run\\\" $WG_EXTRA_CFLAGS" \
   LDFLAGS="-s -static -Wl,--gc-sections"
 echo "拉上游 wireguard-go ${WIREGUARD_GO_VERSION:-0.0.20250522} 源码（未修改）…"
 git clone -q --depth 1 --branch "${WIREGUARD_GO_VERSION:-0.0.20250522}" https://git.zx2c4.com/wireguard-go "$WORK/wggo"

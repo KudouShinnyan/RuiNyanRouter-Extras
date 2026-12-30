@@ -132,6 +132,9 @@ set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
 set(BUILD_SHARED_LIBS OFF)
+# CMake 4 默认生成链接依赖文件 --dependency-file，zig ld 不认
+set(CMAKE_C_LINKER_DEPFILE_SUPPORTED FALSE)
+set(CMAKE_CXX_LINKER_DEPFILE_SUPPORTED FALSE)
 EOF
 }
 
@@ -156,6 +159,11 @@ command -v cmake >/dev/null 2>&1 || { echo "没找到 cmake。" >&2; exit 1; }
 echo "拉上游 transmission $VERSION 源码（未修改）…"
 curl -fsSL "https://github.com/transmission/transmission/releases/download/$VERSION/transmission-$VERSION.tar.xz" -o "$WORK/tr.tar.xz"
 mkdir -p "$WORK/src" && tar -xf "$WORK/tr.tar.xz" -C "$WORK/src" --strip-components=1
+# zig cc 是 clang，捆绑 libdeflate 的 AVX512 GCC target 属性
+# 少 evex512 编译失败（amd64/i386 挂）；补上 evex512
+grep -rl 'avx512' "$WORK/src/third-party/libdeflate/lib" 2>/dev/null | while read -r f; do
+  sed -i 's/_target_attribute("\([^"]*avx512[^"]*\)")/_target_attribute("evex512,\1")/g; s/__target__("\([^"]*avx512[^"]*\)")/__target__("evex512,\1")/g' "$f"
+done
 write_toolchain
 cmake -S "$WORK/src" -B "$WORK/build" -DCMAKE_TOOLCHAIN_FILE="$WORK/toolchain.cmake" \
   -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX="$PREFIX" \

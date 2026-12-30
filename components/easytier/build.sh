@@ -40,7 +40,7 @@ cat > "$WORK/wrap/cc" <<EOF
 # 过滤掉它（真正的 target 已在下面写死）
 out=""
 for a in "\$@"; do
-  case "\$a" in --target=*unknown*) ;; *) out="\$out '\$a'" ;; esac
+  case "\$a" in --target=*unknown*|-mfix-cortex-*) ;; *) out="\$out '\$a'" ;; esac
 done
 eval exec "$ZIG" cc -target $ZIGTARGET -static \$out
 EOF
@@ -49,6 +49,14 @@ chmod +x "$WORK/wrap/cc"
 LINKER_VAR="CARGO_TARGET_$(echo "$RUSTTARGET" | tr 'a-z-' 'A-Z_')_LINKER"
 export "$LINKER_VAR=$WORK/wrap/cc"
 export CC="$WORK/wrap/cc"
+# kcp-sys 用 bindgen 生成绑定，默认拿宿主机 glibc 头文件，
+# 交叉架构直接挂（bits/libc-header-start.h 找不到）；指到
+# zig 自带的 musl 头文件并带上目标 triple
+ZIGDIR="$(dirname "$ZIG")"
+ZIGINC="$(echo "$ZIGTARGET" | sed 's/musleabihf$/musl/; s/musleabi$/musl/')"
+if [ -d "$ZIGDIR/lib/libc/include/$ZIGINC" ]; then
+  export BINDGEN_EXTRA_CLANG_ARGS="--target=$ZIGTARGET -I$ZIGDIR/lib/libc/include/$ZIGINC -I$ZIGDIR/lib/libc/include/generic-musl -I$ZIGDIR/lib/libc/include/any-linux-any ${BINDGEN_EXTRA_CLANG_ARGS:-}"
+fi
 export CARGO_BUILD_JOBS="$JOBS"
 # 关掉 rust 自带 crt-static（它会传 rcrt1.o 与 zig 的 crt1.o 撞
 # _start），静态链接改由上面的 zig cc -static 完成
