@@ -40,7 +40,8 @@ cat > "$WORK/wrap/cc" <<EOF
 # 过滤掉它（真正的 target 已在下面写死）
 out=""
 for a in "\$@"; do
-  case "\$a" in --target=*unknown*|-mfix-cortex-*) ;; *) out="\$out '\$a'" ;; esac
+# rustc i386 链接还传 -m32 -Wl,-melf_i386，zig 不认，一并过滤
+  case "\$a" in --target=*unknown*|-mfix-cortex-*|-Wl,-melf_*|-m32|-m64) ;; *) out="\$out '\$a'" ;; esac
 done
 eval exec "$ZIG" cc -target $ZIGTARGET -static \$out
 EOF
@@ -54,8 +55,12 @@ export CC="$WORK/wrap/cc"
 # zig 自带的 musl 头文件并带上目标 triple
 ZIGDIR="$(dirname "$ZIG")"
 ZIGINC="$(echo "$ZIGTARGET" | sed 's/musleabihf$/musl/; s/musleabi$/musl/')"
+# libclang 不认 x86-linux-musl（报 unknown target triple
+# x86-unknown-linux-musl），i386 的 bindgen target 写 i686
+BINDGENTARGET="$ZIGTARGET"
+[ "$ARCH" = i386 ] && BINDGENTARGET=i686-linux-musl
 if [ -d "$ZIGDIR/lib/libc/include/$ZIGINC" ]; then
-  export BINDGEN_EXTRA_CLANG_ARGS="--target=$ZIGTARGET -I$ZIGDIR/lib/libc/include/$ZIGINC -I$ZIGDIR/lib/libc/include/generic-musl -I$ZIGDIR/lib/libc/include/any-linux-any ${BINDGEN_EXTRA_CLANG_ARGS:-}"
+  export BINDGEN_EXTRA_CLANG_ARGS="--target=$BINDGENTARGET -I$ZIGDIR/lib/libc/include/$ZIGINC -I$ZIGDIR/lib/libc/include/generic-musl -I$ZIGDIR/lib/libc/include/any-linux-any ${BINDGEN_EXTRA_CLANG_ARGS:-}"
 fi
 export CARGO_BUILD_JOBS="$JOBS"
 # 关掉 rust 自带 crt-static（它会传 rcrt1.o 与 zig 的 crt1.o 撞

@@ -261,7 +261,7 @@
    "upstream": "syncthing/syncthing",
    "pinned_version": "v2.2.0",
    "version_source": "github-release",
-   "toolchain": "go",
+   "toolchain": "zig",
    "arches": [
     "arm64",
     "armv7",

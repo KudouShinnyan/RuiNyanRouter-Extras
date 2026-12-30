@@ -39,7 +39,8 @@ cat > "$WORK/wrap/cc" <<EOF
 # 过滤掉它（真正的 target 已在下面写死）
 out=""
 for a in "\$@"; do
-  case "\$a" in --target=*unknown*|-mfix-cortex-*) ;; *) out="\$out '\$a'" ;; esac
+# rustc i386 链接还传 -m32 -Wl,-melf_i386，zig 不认，一并过滤
+  case "\$a" in --target=*unknown*|-mfix-cortex-*|-Wl,-melf_*|-m32|-m64) ;; *) out="\$out '\$a'" ;; esac
 done
 eval exec "$ZIG" cc -target $ZIGTARGET -static \$out
 EOF

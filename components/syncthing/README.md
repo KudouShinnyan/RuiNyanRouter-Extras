@@ -57,9 +57,11 @@ P2P 文件同步。默认关、不用可删。
 
 Releases 里 `syncthing-slim-<架构>-<版本>` + `.sha256`，
 架构 arm64 / armv7 / amd64 / i386 / mipsle（mips 入参归一为
-mipsle 软浮点；上游官方也发 linux-386/mipsle 包）。其中
-只有 amd64 在本机实测过，其余架构脚本支持但未逐一
-真机构建验证。
+mipsle 软浮点；上游官方也发 linux-386/mipsle 包）。mips 本机
+实测过：纯 Go 的 modernc.org/sqlite 没有 mipsle 实现，mips
+改走 CGO+mattn/go-sqlite3（同上游官方包），用 zig cc 静态
+链接（构建机需 zig，Actions toolchain=zig）；其余架构仍
+CGO_ENABLED=0。amd64/mips 本机实测，其余脚本支持。
 
 ```sh
 sh build.sh v2.2.0 arm64   # 架构 arm64/armv7/amd64/i386/mipsle

@@ -60,5 +60,15 @@ for p in pathlib.Path(sys.argv[1]).glob('components/*/build.sh'):
             tail='\n'.join(lines[i:i+6])
             assert '"$OUT/$BIN")' not in tail and 'cat "$OUT/$BIN.sha256"' not in tail, p
 PYEOF
+grep -q 'melf' "$ROOT/components/easytier/build.sh" && grep -q 'melf' "$ROOT/components/webdav/build.sh" \
+  && grep -q 'melf' "$ROOT/components/shadowsocks-rust/build.sh" \
+  && ok "Rust i386 链接 -Wl,-melf_i386 过滤" || bad "Rust i386 melf 过滤"
+grep -q 'GCFLAGS=""' "$ROOT/components/xray/build.sh" \
+  && ok "xray mips 去激进内联 gcflags" || bad "xray mips gcflags"
+grep -q 'CGO_ENABLED=1' "$ROOT/components/syncthing/build.sh" \
+  && grep -q '"slug": "syncthing"' "$ROOT/components.json" \
+  && ok "syncthing mips 走 CGO sqlite" || bad "syncthing mips CGO"
+grep -q 'atomic_shim' "$ROOT/components/transmission/build.sh" \
+  && ok "transmission mips atomic shim" || bad "transmission mips shim"
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]

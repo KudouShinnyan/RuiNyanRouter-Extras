@@ -52,7 +52,7 @@ dbus/systemd-resolved 的环境在小固件上可能用不了，
 | gz 资产合计 | | 6,631,732 B |
 
 架构：`build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]`，
-产出 `easytier-slim-<arch>-<版本>.tar` + `.sha256`（UPX 二进制 tar 打包、不 gzip）。mips 不支持（Rust mipsel-unknown-linux-musl 是 tier 3、无预编译 std，脚本明说报错）；amd64 已实测，arm64/armv7/i386 脚本支持、未逐个实测。构建机需要 protoc（protobuf-compiler）。
+产出 `easytier-slim-<arch>-<版本>.tar` + `.sha256`（UPX 二进制 tar 打包、不 gzip）。mips 不支持（Rust mipsel-unknown-linux-musl 是 tier 3、无预编译 std，脚本明说报错）；amd64/i386 已实测（i386 链接 `-Wl,-melf_i386` 过滤同 webdav，bindgen target 需写 i686-linux-musl，libclang 不认 x86），arm64/armv7 脚本支持。构建机需要 protoc（protobuf-compiler）。
 
 
 ## 状态

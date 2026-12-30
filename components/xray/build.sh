@@ -11,13 +11,16 @@ set -eu
 VERSION="${1:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
 ARCH="${2:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
 OUT="${3:-dist}"
+GCFLAGS="all=-l=4"
 case "$ARCH" in
   arm64) GOARCH=arm64; GOARM="" ;;
   armv7) GOARCH=arm;   GOARM=7 ;;
   amd64) GOARCH=amd64; GOARM="" ;;
   i386) GOARCH=386; GOARM="" ;;
-  mips|mipsle) GOARCH=mipsle; GOARM=""; GOMIPS=softfloat ;;
-  *) echo "架构只认 arm64/armv7/amd64：$ARCH" >&2; exit 2 ;;
+  # mipsle 上 -gcflags all=-l=4 激进内联触发 Go 编译器
+  # write barrier prohibited by caller（runtime 包），去掉即可
+  mips|mipsle) ARCH=mips; GOARCH=mipsle; GOARM=""; GOMIPS=softfloat; GCFLAGS="" ;;
+  *) echo "架构只认 arm64/armv7/amd64/i386/mips：$ARCH" >&2; exit 2 ;;
 esac
 GOMIPS="${GOMIPS:-}"
 command -v go >/dev/null 2>&1 || { echo "没找到 go，先装 Go 再构建。" >&2; exit 1; }
@@ -31,7 +34,7 @@ cd "$WORK/src"
 BIN="xray-slim-$ARCH-$VERSION"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
-  -trimpath -buildvcs=false -gcflags="all=-l=4" \
+  -trimpath -buildvcs=false ${GCFLAGS:+-gcflags="$GCFLAGS"} \
   -ldflags "-s -w -buildid= -X github.com/xtls/xray-core/core.build=slim-$VERSION" \
   -o "$WORK/$BIN" ./main
 raw_size="$(wc -c < "$WORK/$BIN")"
