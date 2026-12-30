@@ -42,18 +42,18 @@
 | frpc UPX 后 | 5,168,608 |
 | frps 原始（已 `-s -w`） | 21,700,768 |
 | frps UPX 后 | 6,135,296 |
-| 成品 `.gz`（tar 打 frpc+frps） | 11,305,435（约 10.8 MiB） |
+| 成品 `.tar`（tar 打 frpc+frps） | 11,305,435（约 10.8 MiB） |
 
 已实测成品解开后 `frpc --version`、`frps --version` 均正常
 输出 `0.73.0`。只用一端时闪存占用按单个二进制算。
 
 ## 成品与构建
 
-Releases 里 `frp-slim-<架构>-<版本>.gz` + `.sha256`，
+Releases 里 `frp-slim-<架构>-<版本>.tar` + `.sha256`，
 架构 arm64 / armv7 / amd64 / i386 / mipsle（mips 入参归一为
 mipsle 软浮点）。其中只有 amd64 在本机实测过，其余架构
-脚本支持但未逐一真机构建验证。`.gz` 里是 tar 包，
-`gzip -dc frp-slim-*.gz | tar -xf -` 解出 frpc、frps。
+脚本支持但未逐一真机构建验证。`.tar` 里是 tar 包，
+`tar -xf frp-slim-*.tar` 解出 frpc、frps。
 
 ```sh
 sh build.sh v0.73.0 arm64   # 架构 arm64/armv7/amd64/i386/mipsle

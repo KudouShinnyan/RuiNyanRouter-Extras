@@ -10,7 +10,7 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 
 ## 组件列表
 
-| 组件 | 状态 | 说明（amd64 实测 gz；砍/留细节见各组件 README） |
+| 组件 | 状态 | 说明（amd64 实测二进制；砍/留细节见各组件 README） |
 |---|---|---|
 | 代理内核 mihomo | 已实装 | v1.19.36 五架构实测（arm64 8.7MB）；保留常用协议/规则/策略组/控制器，砍 gVisor TUN 与内嵌组网 |
 | sing-box | 已实装 | v1.14.12，11.2MB；保留 QUIC/uTLS/REALITY/控制器/WireGuard/ACME，砍 gVisor/内嵌组网 |
@@ -55,8 +55,8 @@ sh tools/clash-card/clash-card.sh uninstall-core --confirm --purge-config  # 连
 ```
 
 手动拉也可以：到 Releases 下对应架构的
-`clash-mihomo-slim-<架构>-<版本>.gz` 和同名 `.sha256`，
-校验通过后解压放到路由器 `/data/clash-bin/mihomo`。
+`clash-mihomo-slim-<架构>-<版本>` 和同名 `.sha256`，
+校验通过后 chmod +x 放到路由器 `/data/clash-bin/mihomo`。
 
 拉取走镜像站优先、直连兜底（跟 RuiNyanRouter 其他脚本一样，
 镜像列表可用 `MIRRORS` 环境变量覆盖）。Gitee 同名仓只同步

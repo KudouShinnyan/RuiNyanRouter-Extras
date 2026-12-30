@@ -57,7 +57,7 @@ Naive 出站、gVisor 栈或 ACME 自动证书的配置会直接报错，
 |---|---|
 | raw（strip 后、UPX 前） | 41,234,592 |
 | UPX 后二进制 | 10,729,060 |
-| `.gz` 成品 | 11,169,789（拿回 WireGuard endpoint+ACME 后；拿回前 10,730,519，只增约 0.44MB） |
+| 二进制成品 | 11,169,789（拿回 WireGuard endpoint+ACME 后；拿回前 10,730,519，只增约 0.44MB） |
 
 对比：上游官方 `sing-box-1.14.12-linux-amd64.tar.gz` 是
 30,321,950 字节。精简版成品约官方包的三分之一。
@@ -69,6 +69,6 @@ Naive 出站、gVisor 栈或 ACME 自动证书的配置会直接报错，
 sh components/sing-box/build.sh v1.14.12 arm64   # 架构 arm64/armv7/amd64
 ```
 
-产出 `sing-box-slim-<架构>-<版本>.gz` + 同名 `.sha256` 到输出目录
+产出 `sing-box-slim-<架构>-<版本>` + 同名 `.sha256` 到输出目录
 （默认 `dist/`），并打印 raw/upx/gz 字节数。需要本机有 Go；
 有 UPX 就自动压，没有就保留未压缩版（体积大得多）。

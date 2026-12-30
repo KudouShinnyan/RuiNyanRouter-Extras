@@ -47,7 +47,7 @@ GitHub Actions 定时查上游下载目录列表（dest-unreach.org 无 GitHub r
 | 3,617,976 B | 1,148,032 B | 1,148,119 B |
 
 架构：`build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]`，
-产出 `socat-slim-<arch>-<版本>.gz` + `.sha256`。amd64 已实测；arm64/armv7/i386/mips 脚本支持、未逐个实测。
+产出 `socat-slim-<arch>-<版本>` + `.sha256`。amd64 已实测；arm64/armv7/i386/mips 脚本支持、未逐个实测。
 
 
 ## 状态

@@ -50,14 +50,14 @@ pnpm >= 10（脚本会自动试 `corepack pnpm`）。
 | 前端 dist（删 sourcemap 后） | 11,520,631 |
 | 原始二进制（已 `-s -w`，含前端） | 36,970,656 |
 | UPX 后二进制 | 12,512,424 |
-| 成品 `.gz` | 12,514,185（约 11.9 MiB） |
+| 二进制成品 | 12,514,185（约 11.9 MiB） |
 
 已实测成品解压后 `filebrowser version` 正常输出
 `File Browser v2.63.23-slim/<commit>`。
 
 ## 成品与构建
 
-Releases 里 `filebrowser-slim-<架构>-<版本>.gz` + `.sha256`，
+Releases 里 `filebrowser-slim-<架构>-<版本>` + `.sha256`，
 架构 arm64 / armv7 / amd64 / i386 / mipsle（mips 入参归一为
 mipsle 软浮点）。其中只有 amd64 在本机实测过，其余架构
 脚本支持但未逐一真机构建验证。

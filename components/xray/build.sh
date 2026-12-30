@@ -6,7 +6,7 @@
 # 精简只靠 -trimpath -ldflags '-s -w -buildid='（同上游 release 构建，
 # 含 -gcflags all=-l=4）+ UPX。geoip.dat/geosite.dat 本来就不打包，
 # 需要 geo 规则自己另放。成品只进 Releases 不入仓，
-# 本脚本产出 .gz + .sha256，并打印 raw/upx/gz 字节数。
+# 本脚本产出 UPX 二进制（多文件为 .tar）+ .sha256，并打印 raw/upx/asset 字节数。
 set -eu
 VERSION="${1:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
 ARCH="${2:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
@@ -40,11 +40,11 @@ if command -v upx >/dev/null 2>&1; then
   upx --best --lzma -q "$WORK/$BIN" >/dev/null 2>&1 || echo "UPX 失败，保留未压缩版。"
 fi
 upx_size="$(wc -c < "$WORK/$BIN")"
-gzip -9 -c "$WORK/$BIN" > "$OUT/$BIN.gz"
-( cd "$OUT" && sha256sum "$BIN.gz" > "$BIN.gz.sha256" )
-gz_size="$(wc -c < "$OUT/$BIN.gz")"
+cp "$WORK/$BIN" "$OUT/$BIN"; chmod +x "$OUT/$BIN"
+( cd "$OUT" && sha256sum "$BIN" > "$BIN.sha256" )
+gz_size="$(wc -c < "$OUT/$BIN")"
 echo "raw_bytes=$raw_size"
 echo "bin_bytes=$upx_size"
-echo "gz_bytes=$gz_size"
-echo "asset=$OUT/$BIN.gz"
-cat "$OUT/$BIN.gz.sha256"
+echo "asset_bytes=$gz_size"
+echo "asset=$OUT/$BIN"
+cat "$OUT/$BIN.sha256"

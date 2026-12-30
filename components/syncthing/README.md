@@ -47,7 +47,7 @@ P2P 文件同步。默认关、不用可删。
 |---|---|
 | 原始二进制（已 `-s -w`，含 GUI） | 35,635,324 |
 | UPX 后二进制 | 11,432,376 |
-| 成品 `.gz` | 11,434,011（约 10.9 MiB） |
+| 二进制成品 | 11,434,011（约 10.9 MiB） |
 
 已实测成品解压后 `syncthing --version` 正常输出
 `v2.2.0 … [modernc-sqlite, noupgrade]`，
@@ -55,7 +55,7 @@ P2P 文件同步。默认关、不用可删。
 
 ## 成品与构建
 
-Releases 里 `syncthing-slim-<架构>-<版本>.gz` + `.sha256`，
+Releases 里 `syncthing-slim-<架构>-<版本>` + `.sha256`，
 架构 arm64 / armv7 / amd64 / i386 / mipsle（mips 入参归一为
 mipsle 软浮点；上游官方也发 linux-386/mipsle 包）。其中
 只有 amd64 在本机实测过，其余架构脚本支持但未逐一

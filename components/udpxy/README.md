@@ -40,7 +40,7 @@ GitHub Actions 定时查上游 GitHub tag（无 release，查 tag），有新版
 | 114,608 B | 57,836 B | 57,894 B |
 
 架构：`build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]`，
-产出 `udpxy-slim-<arch>-<版本>.gz` + `.sha256`。amd64 已实测；arm64/armv7/i386/mips 脚本支持、未逐个实测。
+产出 `udpxy-slim-<arch>-<版本>` + `.sha256`。amd64 已实测；arm64/armv7/i386/mips 脚本支持、未逐个实测。
 
 
 ## 状态

@@ -5,7 +5,7 @@
 # no_zerotier / no_easytier / no_naive / with_low_memory；
 # 保留 ss/vmess/vless/trojan/hysteria2/tuic 等常用协议、规则/策略组/
 # external-controller API。-trimpath -ldflags '-s -w'，有 UPX 就再压。
-# 成品只进 Releases 不入仓；本脚本产出 .gz + .sha256。
+# 成品只进 Releases 不入仓；本脚本产出 UPX 二进制（多文件为 .tar）+ .sha256。
 set -eu
 VERSION="${1:?用法: build-mihomo-slim.sh <版本> <arm64|armv7|amd64> [输出目录]}"
 ARCH="${2:?用法: build-mihomo-slim.sh <版本> <arm64|armv7|amd64> [输出目录]}"
@@ -40,11 +40,11 @@ if command -v upx >/dev/null 2>&1; then
   upx --best --lzma -q "$WORK/$BIN" >/dev/null 2>&1 || echo "UPX 失败，保留未压缩版。"
 fi
 upx_size="$(wc -c < "$WORK/$BIN")"
-gzip -9 -c "$WORK/$BIN" > "$OUT/$BIN.gz"
-( cd "$OUT" && sha256sum "$BIN.gz" > "$BIN.gz.sha256" )
-gz_size="$(wc -c < "$OUT/$BIN.gz")"
+cp "$WORK/$BIN" "$OUT/$BIN"; chmod +x "$OUT/$BIN"
+( cd "$OUT" && sha256sum "$BIN" > "$BIN.sha256" )
+gz_size="$(wc -c < "$OUT/$BIN")"
 echo "raw_bytes=$raw_size"
 echo "bin_bytes=$upx_size"
-echo "gz_bytes=$gz_size"
-echo "asset=$OUT/$BIN.gz"
-cat "$OUT/$BIN.gz.sha256"
+echo "asset_bytes=$gz_size"
+echo "asset=$OUT/$BIN"
+cat "$OUT/$BIN.sha256"

@@ -49,7 +49,7 @@ GitHub Actions 定时查上游 GitHub release（ReleaseXX.Y），有新版才跑
 | 3,764,768 B | 1,237,940 B | 1,238,011 B |
 
 架构：`build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]`，
-产出 `smartdns-slim-<arch>-<版本>.gz` + `.sha256`。amd64 已实测；arm64/armv7/i386/mips 脚本支持、未逐个实测。
+产出 `smartdns-slim-<arch>-<版本>` + `.sha256`。amd64 已实测；arm64/armv7/i386/mips 脚本支持、未逐个实测。
 
 
 ## 状态

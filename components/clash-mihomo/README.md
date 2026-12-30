@@ -33,7 +33,7 @@ RuiNyanRouter Clash 卡片按需拉取的精简内核。默认关、不用可删
 
 ## 成品
 
-Releases 里 `clash-mihomo-slim-<架构>-<版本>.gz` + `.sha256`，
+Releases 里 `clash-mihomo-slim-<架构>-<版本>` + `.sha256`，
 架构 arm64 / armv7 / amd64。拉取镜像站优先、直连兜底，
 sha256 校验通过才装到 `/data/clash-bin/mihomo`。
 
