@@ -75,5 +75,9 @@ grep -q 'atomic_shim' "$ROOT/components/transmission/build.sh" \
 ! grep -rq 'BIN="[^"]*\$VERSION"' "$ROOT/components" "$ROOT/scripts" \
   && ! grep -rq 'slim-<[^>]*>-<版本>' "$ROOT/README.md" "$ROOT/components" \
   && ok "资产名无版本号（组件-slim-架构，版本号只在 Release 标题/Tag）" || bad "资产名带版本号"
+grep -q '"slug": "wos-redeem"' "$ROOT/components.json" \
+  && grep -q '自动兑换登记' "$ROOT/components/wos-redeem/mail.go" \
+  && grep -q 'wos-redeem' "$ROOT/README.md" \
+  && ok "wos-redeem 自研组件登记+邮件登记+README 行" || bad "wos-redeem 组件登记"
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]

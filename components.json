@@ -426,6 +426,22 @@
     "i386",
     "mips"
    ]
+  },
+  {
+   "license": "Apache-2.0",
+   "slug": "wos-redeem",
+   "status": "available",
+   "upstream": "KudouShinnyan/RuiNyanRouter-Extras（自研，源码在本仓 components/wos-redeem）",
+   "pinned_version": "v0.1.0",
+   "version_source": "pinned",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   }
  ]
 }

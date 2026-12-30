@@ -1,0 +1,44 @@
+package main
+
+import "testing"
+
+func TestParseRegistration(t *testing.T) {
+	entries, fail := parseRegistration("自动兑换登记",
+		"游戏：寒霜\n玩家ID：12345678\n区号：340\n昵称：小明", "发件人")
+	if fail != "" || len(entries) != 1 || entries[0].game != "wos" ||
+		entries[0].id != "12345678" || entries[0].kid != "340" ||
+		entries[0].name != "小明" {
+		t.Fatalf("寒霜单款: %+v fail=%q", entries, fail)
+	}
+	entries, fail = parseRegistration("自动兑换登记",
+		"游戏：寒霜 玩家ID：11111111 区号：100\n游戏：无尽冬日 玩家ID：22222222 王国：200", "")
+	if len(entries) != 2 || entries[1].game != "wjdr" || entries[1].kid != "200" {
+		t.Fatalf("两款: %+v fail=%q", entries, fail)
+	}
+	entries, fail = parseRegistration("自动兑换登记 无尽",
+		"玩家ID：33333333\n王国：55", "")
+	if len(entries) != 1 || entries[0].game != "wjdr" {
+		t.Fatalf("主题带游戏: %+v fail=%q", entries, fail)
+	}
+	entries, fail = parseRegistration("自动兑换登记", "随便写写", "")
+	if len(entries) != 0 || fail == "" {
+		t.Fatalf("坏格式应失败: %+v fail=%q", entries, fail)
+	}
+}
+
+func TestParseSources(t *testing.T) {
+	act, _ := parseSource("wostools", "<p>ABC12345\nActive</p><p>OLD12345\nExpired</p>")
+	if !act["ABC12345"] || act["OLD12345"] {
+		t.Fatalf("wostools: %v", act)
+	}
+	act, _ = parseSource("whiteoutredeem",
+		`<code data-code-value>XYZ98765</code><span>active</span>`+
+			`<code data-code-value>OLD98765</code><span>expired</span>`)
+	if !act["XYZ98765"] || act["OLD98765"] {
+		t.Fatalf("whiteoutredeem: %v", act)
+	}
+	act, _ = parseSource("taptap", "兑换码：丰收与欢宴 结束时间：2027-01-10")
+	if !act["丰收与欢宴"] {
+		t.Fatalf("taptap: %v", act)
+	}
+}

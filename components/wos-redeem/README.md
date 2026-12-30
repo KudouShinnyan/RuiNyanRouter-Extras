@@ -1,0 +1,46 @@
+# wos-redeem（寒霜/无尽自动兑换）
+
+寒霜启示录 + 无尽冬日自动兑换，一个 Go 二进制两款，本仓自研
+（不是上游精简构建，源码就在本目录 `main.go`/`mail.go`，Apache-2.0）。
+默认关、不用可删。
+
+## 功能
+
+- 渠道（兑换码来源）配置列表可增减：寒霜默认五家
+  WoSTools / buffbuff / GamesRadar / WhiteoutRedeem / WosTime，
+  无尽默认 TapTap 官方帖。自定义源 URL 添加时试拉，解析得出码
+  标「支持」、解析不出标「不支持」（保存但巡查跳过，可重测）。
+  共识口径：实测源单源即认，buffbuff/GamesRadar 双源一致才认。
+- 登记列表（游戏/玩家ID/区号或王国）增删；手动兑一次；
+  最近结果记录；定时巡查新码自动兑换（同码 14 天内不重复兑，
+  失败 1 小时后重试）。
+- 邮件登记：群友发邮件到收信邮箱，主题「自动兑换登记」，正文写
+  游戏/玩家ID/区号王国（两款可一封写完）；定时短连 IMAP 只扫
+  未读新邮件（不常驻、间隔内不连、一次最多 20 封、只给处理过的
+  登记邮件标已读），自动登记并回邮件给发件人（成功/失败原因），
+  之后兑换结果也邮件回登记邮箱。收信账号可单独配，没填则复用
+  RuiNyanRouter 通知邮件通道的账号推导 IMAP。
+- 通知复用 RuiNyanRouter 的 `notify.conf` 通道
+  （webhook / telegram / pushplus 已开的都发）。
+
+## 凭证与边界
+
+- 玩家ID、签名密钥、收信密码只存本机配置目录
+  （默认 `/data/ruinyan-router/config/extras/wos-redeem/config.json`，600），
+  不入仓、不回显。签名密钥要在卡片里自己填（不填只巡查报码不兑）。
+- 服务端真要验证码时路由器上没 OCR，兑不了会明说并通知，
+  手动去官方兑换中心兑。
+- 兑换接口：寒霜 `wos-giftcode-api.centurygame.com`、
+  无尽 `wjdr-giftcode-api.campfiregames.cn` 官方兑换中心接口。
+
+## 成品与构建
+
+Releases 里 `wos-redeem-slim-<架构>` + `.sha256`，资产名无版本号。
+架构 arm64 / armv7 / amd64 / i386 / mips（mipsle 软浮点）。
+本地已试编 arm64 + i386 + amd64（UPX 后约 2.0-2.3MB），
+amd64 成品实测 `version`/`status`/`poll` 正常；其余架构脚本支持，
+真机装包待 Release 发布后验证。
+
+```sh
+sh build.sh v0.1.0 arm64   # 架构 arm64/armv7/amd64/i386/mips
+```
