@@ -44,3 +44,55 @@ amd64 成品实测 `version`/`status`/`poll` 正常；其余架构脚本支持�
 ```sh
 sh build.sh v0.1.0 arm64   # 架构 arm64/armv7/amd64/i386/mips
 ```
+
+## 非路由器跑法（普通 Linux / NAS / 小主机）
+
+二进制不依赖 RuiNyanRouter，任何能跑对应架构 Linux 的机器都能用，
+配置、登记、结果都存自己指定的目录。
+
+下载对应架构成品（Releases 里资产名无版本号，Tag 带版本）：
+
+```sh
+# 架构：amd64（x86_64 电脑/NAS）/ arm64 / armv7 / i386 / mips
+curl -LO https://github.com/KudouShinnyan/RuiNyanRouter-Extras/releases/download/wos-redeem-slim-v0.1.0/wos-redeem-slim-amd64
+curl -LO https://github.com/KudouShinnyan/RuiNyanRouter-Extras/releases/download/wos-redeem-slim-v0.1.0/wos-redeem-slim-amd64.sha256
+sha256sum -c wos-redeem-slim-amd64.sha256
+chmod +x wos-redeem-slim-amd64
+mv wos-redeem-slim-amd64 wos-redeem
+```
+
+配置目录用 `-dir` 指定（或环境变量 `WOS_REDEEM_DIR`），
+不指定默认是路由器路径 `/data/ruinyan-router/config/extras/wos-redeem`，
+普通机器上记得带上：
+
+```sh
+./wos-redeem -dir ~/.config/wos-redeem status
+./wos-redeem -dir ~/.config/wos-redeem enable --game wos
+./wos-redeem -dir ~/.config/wos-redeem enable --game wjdr
+printf %s '签名密钥' | ./wos-redeem -dir ~/.config/wos-redeem set-sign-key --game wos
+./wos-redeem -dir ~/.config/wos-redeem player-add --game wos --name 昵称 --id 玩家ID --kid 区号
+./wos-redeem -dir ~/.config/wos-redeem player-add --game wjdr --name 昵称 --id 玩家ID --kid 王国
+./wos-redeem -dir ~/.config/wos-redeem poll --game wos        # 手动巡查+兑换一次
+./wos-redeem -dir ~/.config/wos-redeem redeem --game wos --code 兑换码
+./wos-redeem -dir ~/.config/wos-redeem results --game wos
+```
+
+邮件登记（可选）：`mail-set` 填收信账号、`mail-set-pass` 从 stdin
+读授权码、`mail-enable` 开扫信，之后定时跑 `mail-scan`。
+
+定时：程序本身不常驻，靠 cron 每 5 分钟调一次 `poll`
+（前瞻期可加密到 1 分钟），扫信同理：
+
+```cron
+*/5 * * * * /path/wos-redeem -dir ~/.config/wos-redeem poll --game wos >/dev/null 2>&1
+*/5 * * * * /path/wos-redeem -dir ~/.config/wos-redeem poll --game wjdr >/dev/null 2>&1
+*/5 * * * * /path/wos-redeem -dir ~/.config/wos-redeem mail-scan >/dev/null 2>&1
+```
+
+通知：非路由器没有 RuiNyanRouter 的提醒通道时结果只记本地
+（`results` 可查、邮件登记的回信照常）。想要 webhook / Telegram /
+PushPlus 通知，自己写一份 `notify.conf` 用 `-notify-conf` 指过去，
+格式与 RuiNyanRouter 配置页生成的一致（`webhook_enabled=1`、
+`webhook_url=...`、`telegram_enabled=1`、`telegram_token=...`、
+`telegram_chat_id=...`、`pushplus_enabled=1`、`pushplus_token=...`），
+文件权限 600。
