@@ -72,12 +72,9 @@ sh scripts/build-mihomo-slim.sh v1.19.36 arm64   # 架构 arm64/armv7/amd64/i386
 Actions 不在每次 push 时跑：手动触发、打 `extras-*` tag，
 或每周检查各组件上游有新版才构建并自动发 Releases。拉取分闪存/RAM 两种模式：闪存装 /data 重启还在，RAM 装 /tmp 每次开机重新下载校验（配置仍存闪存），闪存不够用 RAM；删除时统一确认对话框带「保留配置」勾选（默认勾上）。
 
-## 许可证与出处
-
-本仓脚本与文档：Apache-2.0，署名 Copyright © KudouShinnyan (RuiNyan / 锐喵)，品牌不随代码授权
-（见 NOTICE）。
+## 出处
 
 各组件二进制是上游项目的精简构建，不是官方发行版，
-不冒充官方；上游出处与许可证见各组件 README
-（如 mihomo 是 MetaCubeX/mihomo，GPL-3.0，构建自未修改的
+不冒充官方；上游出处见各组件 README
+（如 mihomo 是 MetaCubeX/mihomo，构建自未修改的
 上游源码、只减构建标签，对应源码即上游同版本 tag）。
