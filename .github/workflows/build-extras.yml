@@ -156,8 +156,8 @@ jobs:
           for dir in artifacts/*/; do
             [ -d "$dir" ] || continue
             name="$(basename "$dir")"
-            slug="$(echo "$name" | sed 's/-\(arm64\|armv7\|amd64\|i386\|mips\)-.*//')"
-            version="$(echo "$name" | sed 's/.*-\(arm64\|armv7\|amd64\|i386\|mips\)-//')"
+            slug="$(echo "$name" | sed 's/-\(windows-amd64\|windows-arm64\|windows-i386\|windows-arm\|darwin-amd64\|darwin-arm64\|arm64\|armv7\|amd64\|i386\|mips\)-.*//')"
+            version="$(echo "$name" | sed 's/.*-\(windows-amd64\|windows-arm64\|windows-i386\|windows-arm\|darwin-amd64\|darwin-arm64\|arm64\|armv7\|amd64\|i386\|mips\)-//')"
             tag="$slug-slim-$version"
             if [ ! -d "artifacts/$slug-arm64-$version" ] || [ ! -d "artifacts/$slug-amd64-$version" ]; then
               echo "$tag 主流架构不齐，跳过发布，旧版保留。"
