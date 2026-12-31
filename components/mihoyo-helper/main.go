@@ -880,11 +880,11 @@ func notify(title, content string) []string {
 
 func usage() {
 	fmt.Println(`用法: mihoyo-helper [-dir 配置目录] [-notify-conf notify.conf路径] <命令>
-  status [--game genshin|starrail|zzz|bh3]
+  status [--game genshin|starrail|zzz|bh3|all]
   enable|disable --game g           开关定时巡查
-  poll --game g [--force]           巡查新码并自动兑换（cron tick 调）
-  redeem --game g --code 码         手动兑一次（全部登记账号）
-  signin --game g                   米游社每日签到（全部登记账号）
+  poll --game g|all [--force]           巡查新码并自动兑换（cron tick 调）
+  redeem --game g|all --code 码         手动兑一次（全部登记账号）
+  signin --game g|all                   米游社每日签到（全部登记账号）
   signin-enable|signin-disable --game g  每日签到开关（默认关，tick 时同日只签一次）
   cookie-add [--game g] --name 名   从 stdin 读 cookie 登记（不带 game 四款都查）
   player-remove --game g --id UID   删除登记（也可 --name 昵称）
@@ -945,8 +945,10 @@ func main() {
 		"player-remove": true, "source-add": true, "source-remove": true,
 		"source-check": true,
 	}
-	if needGame[cmd] && gameInfos[g].Name == "" {
-		fmt.Fprintln(os.Stderr, "要 --game genshin（原神）/starrail（星铁）/zzz（绝区零）/bh3（崩坏三）")
+	allOK := map[string]bool{"enable": true, "disable": true, "poll": true, "redeem": true,
+		"signin": true, "signin-enable": true, "signin-disable": true, "source-check": true}
+	if needGame[cmd] && gameInfos[g].Name == "" && !(g == "all" && allOK[cmd]) {
+		fmt.Fprintln(os.Stderr, "要 --game genshin（原神）/starrail（星铁）/zzz（绝区零）/bh3（崩坏三）/all（四款）")
 		os.Exit(2)
 	}
 
@@ -969,10 +971,35 @@ func main() {
 		os.Exit(1)
 	}
 
+	// --game all：一次进程遍历四款，有登记的跑、没号跳过明说（见 runOneGame 返回 1）
+	allCmds := map[string]bool{"enable": true, "disable": true, "poll": true,
+		"redeem": true, "signin": true, "signin-enable": true, "signin-disable": true,
+		"results": true, "status": true, "source-check": true}
+	if g == "all" && allCmds[cmd] {
+		if cmd == "status" || cmd == "results" {
+			os.Exit(runOneGame(cfg, cmd, g, opt))
+		}
+		failed := 0
+		for _, gg := range gameOrder {
+			if runOneGame(cfg, cmd, gg, opt) != 0 {
+				failed++
+			}
+		}
+		if failed == len(gameOrder) {
+			os.Exit(1)
+		}
+		return
+	}
+	os.Exit(runOneGame(cfg, cmd, g, opt))
+}
+
+// runOneGame 执行一条命令（g 为单款或 status/results 的 all）；返回退出码。
+func runOneGame(cfg *Config, cmd, g string, opt map[string]string) int {
+
 	switch cmd {
 	case "status":
 		games := gameOrder
-		if g != "" {
+		if g != "" && g != "all" {
 			games = []string{g}
 		}
 		fmt.Printf("tool=mihoyo-helper\nversion=%s\n", version)
@@ -1138,8 +1165,8 @@ func main() {
 		}
 		gc := cfg.game(g)
 		if len(gc.Players) == 0 {
-			fmt.Fprintln(os.Stderr, gameName(g)+"还没登记账号，先登记再兑")
-			os.Exit(1)
+			fmt.Println(gameName(g) + "还没登记账号，跳过")
+			return 1
 		}
 		lines, perPlayer, done := redeemCode(g, gc, code)
 		for _, l := range lines {
@@ -1158,7 +1185,7 @@ func main() {
 		gc := cfg.game(g)
 		if !gc.Enabled && opt["force"] == "" {
 			fmt.Println(gameName(g) + "自动兑换未启用，跳过巡查")
-			return
+			return 0
 		}
 		codes, notes := pollSources(g, gc)
 		for _, n := range notes {
@@ -1211,8 +1238,8 @@ func main() {
 	case "signin":
 		gc := cfg.game(g)
 		if len(gc.Players) == 0 {
-			fmt.Fprintln(os.Stderr, gameName(g)+"还没登记账号，先登记再签到")
-			os.Exit(1)
+			fmt.Println(gameName(g) + "还没登记账号，跳过")
+			return 1
 		}
 		lines, perPlayer := signinGame(cfg, g)
 		saveCfg(cfg)
@@ -1228,7 +1255,11 @@ func main() {
 		if v, err := strconv.Atoi(opt["n"]); err == nil && v > 0 {
 			n = v
 		}
-		rs := recentResults(g, n)
+		rg := g
+		if rg == "all" {
+			rg = ""
+		}
+		rs := recentResults(rg, n)
 		if len(rs) == 0 {
 			fmt.Println("还没有兑换记录")
 		}
@@ -1300,6 +1331,7 @@ func main() {
 		usage()
 		os.Exit(2)
 	}
+	return 0
 }
 
 func fatal(err error) {

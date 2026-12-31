@@ -69,3 +69,16 @@ func TestIsOwnReplyMail(t *testing.T) {
 		}
 	}
 }
+
+func TestAllGamesSkipNoPlayers(t *testing.T) {
+	cfg := &Config{Games: map[string]*GameCfg{}, Seen: map[string]map[string]Seen{}}
+	for _, g := range gameOrder {
+		cfg.Games[g] = &GameCfg{}
+		if rc := runOneGame(cfg, "redeem", g, map[string]string{"code": "TESTCODE"}); rc != 1 {
+			t.Fatalf("%s 没号 redeem 应跳过返回1，得 %d", g, rc)
+		}
+		if rc := runOneGame(cfg, "signin", g, map[string]string{}); rc != 1 {
+			t.Fatalf("%s 没号 signin 应跳过返回1，得 %d", g, rc)
+		}
+	}
+}

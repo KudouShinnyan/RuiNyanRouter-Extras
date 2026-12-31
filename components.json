@@ -432,7 +432,7 @@
    "slug": "mihoyo-helper",
    "status": "available",
    "upstream": "KudouShinnyan/RuiNyanRouter-Extras（自研，源码在本仓 components/mihoyo-helper）",
-   "pinned_version": "v0.1.0",
+   "pinned_version": "v0.2.0",
    "version_source": "pinned",
    "toolchain": "go",
    "arches": [
