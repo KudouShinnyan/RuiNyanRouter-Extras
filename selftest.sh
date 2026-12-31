@@ -99,6 +99,12 @@ for s in wos-redeem mihoyo-helper subscribe-watch stock-watch; do
 done
 grep -q 'darwin-amd64' "$WF" && grep -q 'windows-arm' "$WF" \
   && ok "Actions release 解析 windows/darwin 资产名" || bad "Actions windows/darwin 解析"
+grep -q '"slug": "smartmontools"' "$ROOT/components.json" \
+  && grep -q '"slug": "hdparm"' "$ROOT/components.json" \
+  && grep -q 'smartmontools' "$ROOT/README.md" && grep -q 'hdparm' "$ROOT/README.md" \
+  && grep -q 'with-libcap-ng=no' "$ROOT/components/smartmontools/build.sh" \
+  && grep -q 'downloads.sourceforge.net/hdparm' "$ROOT/components/hdparm/build.sh" \
+  && ok "smartmontools/hdparm 组件登记+README 行" || bad "smartmontools/hdparm 组件登记"
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]
 

@@ -42,6 +42,8 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 <tr><td>stock-watch</td><td>已实装</td><td>v0.1.0；本仓自研：股票盯盘（A股/ETF 网格价位到价提醒，只提醒不下单），通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td>wos-redeem</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：寒霜启示录+无尽冬日自动兑换一个二进制两款，巡查兑换码源、新码自动兑、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td>router-diag</td><td>已实装</td><td>v0.1.0；本仓自研：一键诊断+流量聚合，脱敏输出；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
+<tr><td>smartmontools</td><td>已实装</td><td>7.5，0.83MB tar（smartctl+smartd+drivedb.h）；ATA/SATA/SCSI/NVMe 健康与自检全留，砍 libcap-ng/SELinux/systemd 集成</td></tr>
+<tr><td>hdparm</td><td>已实装</td><td>9.65，0.07MB；硬盘参数/测速/APM 待机全留，不带 man 与 contrib</td></tr>
 </table>
 
 跟随上游：Actions 每周查上游 release/tag，有新版才构建发布、没新版不跑空包，版本锁定可复现，构建失败保留旧版。架构矩阵 arm64/armv7/amd64/i386/mips，能编才编、编不出明说（各组件 README 写清未验架构）。极限精简不砍常用功能：协议/传输/规则/控制器/日志/证书/IPv6/UDP 逐项核过，拿回只增一点体积的已拿回（如 sing-box WireGuard+ACME +0.44MB、Syncthing QUIC +0.49MB）。

@@ -536,6 +536,38 @@
     "darwin-amd64",
     "darwin-arm64"
    ]
+  },
+  {
+   "license": "GPL-2.0-or-later",
+   "slug": "smartmontools",
+   "status": "available",
+   "upstream": "smartmontools/smartmontools",
+   "pinned_version": "7.5",
+   "version_source": "pinned",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
+  },
+  {
+   "license": "BSD-style/GPL-2.0",
+   "slug": "hdparm",
+   "status": "available",
+   "upstream": "sourceforge.net/projects/hdparm",
+   "pinned_version": "9.65",
+   "version_source": "pinned",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   }
  ]
 }
