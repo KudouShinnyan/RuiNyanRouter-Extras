@@ -52,19 +52,25 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 
 ## 怎么拉取
 
-不用手动下：RuiNyanRouter 网页工具页的「代理」卡片里点
-「安装精简内核」即可（默认关，装之前会确认；闪存不够会明说，
-不会硬塞）。命令行等价：
+不用手动下：RuiNyanRouter 网页「软件包」页里选组件点安装即可
+（默认关，装之前会确认；闪存不够会明说，不会硬塞，
+可选 RAM 模式）。装好后到对应分类页使用
+（代理内核在代理页、下载工具在下载文件页，以此类推）。
+命令行等价（在 RuiNyanRouter 安装目录里跑，`<组件>` 换成
+组件名，如 `sing-box`、`aria2`）：
 
 ```sh
-sh tools/clash-card/clash-card.sh install-core --confirm
-sh tools/clash-card/clash-card.sh uninstall-core --confirm        # 删内核，保留配置
-sh tools/clash-card/clash-card.sh uninstall-core --confirm --purge-config  # 连配置一起删
+sh tools/extras/extras.sh list                     # 组件清单：已装/未装/最新版
+sh tools/extras/extras.sh check-updates            # 查 Releases 最新版
+sh tools/extras/extras.sh install <组件> --confirm           # 装到闪存
+sh tools/extras/extras.sh install <组件> --confirm --mode ram  # 装到内存，开机重拉
+sh tools/extras/extras.sh uninstall <组件> --confirm         # 删组件，保留配置
 ```
 
-手动拉也可以：到 Releases 下对应架构的
-`clash-mihomo-slim-<架构>` 和同名 `.sha256`，
-校验通过后 chmod +x 放到路由器 `/data/clash-bin/mihomo`。
+手动拉也可以：到 Releases 下对应组件、对应架构的
+`<组件>-slim-<架构>`（多文件组件为 `.tar`）和同名 `.sha256`，
+校验通过后放到路由器上用（单文件 `chmod +x` 直接跑，
+`.tar` 先解包；各组件的用法与配置见各自 README）。
 
 拉取走镜像站优先、直连兜底（跟 RuiNyanRouter 其他脚本一样，
 镜像列表可用 `MIRRORS` 环境变量覆盖）。Gitee 同名仓只同步
@@ -75,7 +81,7 @@ sh tools/clash-card/clash-card.sh uninstall-core --confirm --purge-config  # 连
 构建脚本入仓可复现，本地和 GitHub Actions 用同一份：
 
 ```sh
-sh scripts/build-mihomo-slim.sh v1.19.36 arm64   # 架构 arm64/armv7/amd64/i386/mips（能编才编）
+sh components/<组件>/build.sh <版本> arm64   # 架构 arm64/armv7/amd64/i386/mips（能编才编，版本见组件表）
 ```
 
 Actions 不在每次 push 时跑：手动触发、打 `extras-*` tag，
