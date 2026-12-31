@@ -39,13 +39,14 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 <tr><td><a href="components/wireguard-tools/README.md">WireGuard 工具</a></td><td>v1.0.20260223，1.2MB；内核模块依赖固件，只精简 wg 工具部分</td></tr>
 <tr><td><a href="components/mihoyo-helper/README.md">mihoyo-helper</a></td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：米哈游四款自动兑换+每日签到一个二进制四款，巡查官方源、新码自动兑、cookie 邮件登记、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td><a href="components/subscribe-watch/README.md">subscribe-watch</a></td><td>v0.1.0；本仓自研：订阅巡检（GitHub/Gitee Release、RSS/Atom、网页变化），有更新走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
-<tr><td><a href="components/stock-watch/README.md">stock-watch</a></td><td>v0.1.0；本仓自研：股票盯盘（A股/ETF 网格价位到价提醒，只提醒不下单），通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
+<tr><td><a href="components/stock-watch/README.md">stock-watch</a></td><td>v0.2.0，约0.15MB（arm64 UPX）；本仓自研 C 实现：股票盯盘（A股/ETF 网格价位到价提醒，只提醒不下单），BearSSL 内置 Mozilla 根证书，通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td><a href="components/wos-redeem/README.md">wos-redeem</a></td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：寒霜启示录+无尽冬日自动兑换一个二进制两款，巡查兑换码源、新码自动兑、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
-<tr><td><a href="components/router-diag/README.md">router-diag</a></td><td>v0.1.0；本仓自研：一键诊断+流量聚合，脱敏输出；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
-<tr><td><a href="components/udp-relay/README.md">udp-relay</a></td><td>v0.1.0；本仓自研：UDP-over-TCP 中继（Discord/游戏语音、WireGuard 受限、DNS），token 鉴权；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
+<tr><td><a href="components/router-diag/README.md">router-diag</a></td><td>v0.2.0，约0.07MB；本仓自研 C 实现：一键诊断+流量聚合，脱敏输出；Linux 五架构+Windows 四架构 .exe+macOS 双架构（旧版 Release 保留可回退，仓内只留 C 版）</td></tr>
+<tr><td><a href="components/udp-relay/README.md">udp-relay</a></td><td>v0.2.0，约0.07MB；本仓自研 C 实现：UDP-over-TCP 中继（Discord/游戏语音、WireGuard 受限、DNS），token 鉴权，多规则多实例；Linux 五架构+Windows 四架构 .exe+macOS 双架构（旧版 Release 保留可回退，仓内只留 C 版）</td></tr>
 <tr><td><a href="components/smartmontools/README.md">smartmontools</a></td><td>7.5，0.83MB tar（smartctl+smartd+drivedb.h）；ATA/SATA/SCSI/NVMe 健康与自检全留，砍 libcap-ng/SELinux/systemd 集成</td></tr>
 <tr><td><a href="components/hdparm/README.md">hdparm</a></td><td>9.65，0.07MB；硬盘参数/测速/APM 待机全留，不带 man 与 contrib</td></tr>
 <tr><td><a href="components/opkg/README.md">opkg</a></td><td>2025.11.05；OpenWrt 官方包管理器极限精简静态版，独立目录装 OpenWrt 生态包，兼容性自动判</td></tr>
+<tr><td><a href="components/net-diag/README.md">net-diag</a></td><td>v0.1.0，约0.05MB；本仓自研 C 实现：NAT 类型测试（STUN）+ PPPoE 服务器扫描（PADI/PADO，需 raw socket 权限）</td></tr>
 </table>
 
 跟随上游：Actions 每周查上游 release/tag，有新版才构建发布、没新版不跑空包，版本锁定可复现，构建失败保留旧版。架构矩阵 arm64/armv7/amd64/i386/mips，能编才编、编不出明说（各组件 README 写清未验架构）。极限精简不砍常用功能：协议/传输/规则/控制器/日志/证书/IPv6/UDP 逐项核过，拿回只增一点体积的已拿回（如 sing-box WireGuard+ACME +0.44MB、Syncthing QUIC +0.49MB）。

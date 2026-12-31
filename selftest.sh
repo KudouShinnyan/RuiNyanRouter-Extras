@@ -89,17 +89,32 @@ grep -q '"slug": "wos-redeem"' "$ROOT/components.json" \
   && ok "wos-redeem 自研组件登记+邮件登记+README 行" || bad "wos-redeem 组件登记"
 grep -q '"slug": "subscribe-watch"' "$ROOT/components.json" \
   && grep -q '"slug": "stock-watch"' "$ROOT/components.json" \
-  && grep -q '只提醒不下单' "$ROOT/components/stock-watch/main.go" \
+  && grep -q '只提醒不下单' "$ROOT/components/stock-watch/main.c" \
   && grep -q 'subscribe-watch' "$ROOT/README.md" \
   && grep -q 'stock-watch' "$ROOT/README.md" \
   && ok "subscribe-watch/stock-watch 自研组件登记+README 行" || bad "subscribe-watch/stock-watch 组件登记"
-for s in wos-redeem mihoyo-helper subscribe-watch stock-watch; do
+for s in wos-redeem mihoyo-helper subscribe-watch; do
   grep -q '"windows-arm"' "$ROOT/components.json" \
     && grep -q '"darwin-amd64"' "$ROOT/components.json" \
     && [ -f "$ROOT/components/$s/lock_windows.go" ] \
     && [ -f "$ROOT/components/$s/lock_unix.go" ] \
     && grep -q 'Windows / macOS 跑法' "$ROOT/components/$s/README.md" \
     && ok "$s Windows四架构+macOS双架构登记+锁拆分+README" || bad "$s Windows/macOS 版"
+done
+# stock-watch 已是 C 版（BearSSL），无 Go lock 文件，按 C 版要素查
+grep -q '"windows-arm"' "$ROOT/components.json" \
+  && grep -q '"darwin-amd64"' "$ROOT/components.json" \
+  && [ -f "$ROOT/components/stock-watch/main.c" ] && [ ! -e "$ROOT/components/stock-watch/main.go" ] \
+  && grep -q 'BearSSL' "$ROOT/components/stock-watch/build.sh" \
+  && grep -q 'thumb-windows-gnu' "$ROOT/components/stock-watch/build.sh" \
+  && grep -q 'Windows / macOS 跑法' "$ROOT/components/stock-watch/README.md" \
+  && ok "stock-watch C版 Windows四架构+macOS双架构登记+BearSSL+README" || bad "stock-watch C版 Windows/macOS 版"
+# UPX 环境变量是 upx 自己的选项变量：自研 C 组件必须用 UPX_BIN + env -u UPX
+for s in udp-relay router-diag net-diag stock-watch; do
+  grep -q 'UPX_BIN' "$ROOT/components/$s/build.sh" \
+    && grep -q 'env -u UPX' "$ROOT/components/$s/build.sh" \
+    && ! grep -q '^UPX=' "$ROOT/components/$s/build.sh" \
+    && ok "$s build.sh UPX_BIN/env -u UPX" || bad "$s build.sh UPX 坑"
 done
 grep -q 'darwin-amd64' "$WF" && grep -q 'windows-arm' "$WF" \
   && ok "Actions release 解析 windows/darwin 资产名" || bad "Actions windows/darwin 解析"
@@ -109,9 +124,52 @@ grep -q '"slug": "smartmontools"' "$ROOT/components.json" \
   && grep -q 'with-libcap-ng=no' "$ROOT/components/smartmontools/build.sh" \
   && grep -q 'downloads.sourceforge.net/hdparm' "$ROOT/components/hdparm/build.sh" \
   && ok "smartmontools/hdparm 组件登记+README 行" || bad "smartmontools/hdparm 组件登记"
+grep -q '"slug": "net-diag"' "$ROOT/components.json" \
+  && [ -f "$ROOT/components/net-diag/main.c" ] \
+  && [ -f "$ROOT/components/net-diag/build.sh" ] \
+  && grep -q 'XOR-MAPPED-ADDRESS' "$ROOT/components/net-diag/main.c" \
+  && grep -q 'stun.l.google.com' "$ROOT/components/net-diag/main.c" \
+  && grep -q '0x8863' "$ROOT/components/net-diag/main.c" \
+  && grep -q 'CAP_NET_RAW' "$ROOT/components/net-diag/main.c" \
+  && grep -q 'https://github.com/Yumeyo23/NetInfoCheckerX' "$ROOT/components/net-diag/README.md" \
+  && grep -q 'net-diag' "$ROOT/README.md" \
+  && ok "net-diag 自研组件登记+STUN/PPPoE+灵感来源+README 行" || bad "net-diag 组件登记"
+python3 - "$ROOT/components.json" <<'PYEOF' && ok "udp-relay/router-diag C版 zig工具链+v0.2.0+全平台架构，net-diag只Linux五架构" || bad "udp-relay/router-diag/net-diag C版登记"
+import json,sys
+d={c["slug"]:c for c in json.load(open(sys.argv[1]))["components"]}
+full=["arm64","armv7","amd64","i386","mips","windows-amd64","windows-arm64","windows-i386","windows-arm","darwin-amd64","darwin-arm64"]
+for slug in ("udp-relay","router-diag"):
+    c=d[slug]
+    assert c["toolchain"]=="zig" and c["pinned_version"]=="v0.2.0", slug
+    assert c["arches"]==full, slug
+assert d["net-diag"]["arches"]==["arm64","armv7","amd64","i386","mips"], "net-diag"
+PYEOF
+for s in udp-relay router-diag; do
+  [ -f "$ROOT/components/$s/main.c" ] && [ ! -e "$ROOT/components/$s/legacy-go" ] \
+    && grep -q 'zig cc' "$ROOT/components/$s/build.sh" \
+    && grep -q 'windows-gnu' "$ROOT/components/$s/build.sh" \
+    && grep -q 'thumb-windows-gnu' "$ROOT/components/$s/build.sh" \
+    && grep -q 'x86_64-macos' "$ROOT/components/$s/build.sh" \
+    && grep -q 'aarch64-macos' "$ROOT/components/$s/build.sh" \
+    && grep -q '旧版 Release 保留可回退，仓内只留 C 版' "$ROOT/components/$s/README.md" \
+    && ! grep -q 'legacy-go' "$ROOT/components/$s/README.md" \
+    && ok "$s C源码+旧Go已删+Windows/macOS构建目标+回退说法" || bad "$s C源码/legacy已删/全平台"
+done
+grep -q 'RELAY_TOKEN' "$ROOT/components/udp-relay/main.c" \
+  && grep -q 'RELAY_TARGET' "$ROOT/components/udp-relay/main.c" \
+  && grep -q 'RELAY_ALLOW' "$ROOT/components/udp-relay/main.c" \
+  && grep -q 'MAX_FRAME 4096' "$ROOT/components/udp-relay/main.c" \
+  && ok "udp-relay C版 token/固定目标/白名单/帧上限" || bad "udp-relay C版协议要素"
+grep -q '/proc/net/dev' "$ROOT/components/router-diag/main.c" \
+  && grep -q 'dns-reach' "$ROOT/components/router-diag/main.c" \
+  && grep -q 'ip-conflict-suspect' "$ROOT/components/router-diag/main.c" \
+  && grep -q 'router-diag-traffic.state' "$ROOT/components/router-diag/main.c" \
+  && ok "router-diag C版 traffic/diagnose/state要素" || bad "router-diag C版要素"
+grep -q 'components/udp-relay/README.md">udp-relay</a></td><td>v0.2.0' "$ROOT/README.md" \
+  && grep -q 'components/router-diag/README.md">router-diag</a></td><td>v0.2.0' "$ROOT/README.md" \
+  && ok "Extras README udp-relay/router-diag v0.2.0行" || bad "Extras README v0.2.0行"
+grep -q '"slug": "router-diag"' "$ROOT/components.json" && [ -f "$ROOT/components/router-diag/main.c" ] && ok "router-diag 组件登记" || bad "router-diag"
+grep -q '"slug": "udp-relay"' "$ROOT/components.json" && [ -f "$ROOT/components/udp-relay/main.c" ] && [ -f "$ROOT/components/udp-relay/build.sh" ] && ok "udp-relay 组件登记" || bad "udp-relay"
+grep -q '"slug": "opkg"' "$ROOT/components.json" && [ -f "$ROOT/components/opkg/build.sh" ] && ok "opkg 组件登记" || bad "opkg"
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]
-
-grep -q '"slug": "router-diag"' components.json && [ -f components/router-diag/main.go ] && ok "router-diag 组件登记" || bad "router-diag"
-grep -q '"slug": "udp-relay"' components.json && [ -f components/udp-relay/main.go ] && [ -f components/udp-relay/build.sh ] && ok "udp-relay 组件登记" || bad "udp-relay"
-grep -q '"slug": "opkg"' components.json && [ -f components/opkg/build.sh ] && ok "opkg 组件登记" || bad "opkg"

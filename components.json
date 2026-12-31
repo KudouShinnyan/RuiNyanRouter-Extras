@@ -498,9 +498,9 @@
    "slug": "stock-watch",
    "status": "available",
    "upstream": "KudouShinnyan/RuiNyanRouter-Extras（自研，源码在本仓 components/stock-watch）",
-   "pinned_version": "v0.1.0",
+   "pinned_version": "v0.2.0",
    "version_source": "pinned",
-   "toolchain": "go",
+   "toolchain": "zig",
    "arches": [
     "arm64",
     "armv7",
@@ -520,9 +520,9 @@
    "slug": "router-diag",
    "status": "available",
    "upstream": "KudouShinnyan/RuiNyanRouter-Extras（自研，源码在本仓 components/router-diag）",
-   "pinned_version": "v0.1.0",
+   "pinned_version": "v0.2.0",
    "version_source": "pinned",
-   "toolchain": "go",
+   "toolchain": "zig",
    "arches": [
     "arm64",
     "armv7",
@@ -590,9 +590,9 @@
    "slug": "udp-relay",
    "status": "available",
    "upstream": "KudouShinnyan/RuiNyanRouter-Extras（自研，源码在本仓 components/udp-relay）",
-   "pinned_version": "v0.1.0",
+   "pinned_version": "v0.2.0",
    "version_source": "pinned",
-   "toolchain": "go",
+   "toolchain": "zig",
    "arches": [
     "arm64",
     "armv7",
@@ -605,6 +605,22 @@
     "windows-arm",
     "darwin-amd64",
     "darwin-arm64"
+   ]
+  },
+  {
+   "license": "Apache-2.0",
+   "slug": "net-diag",
+   "status": "available",
+   "upstream": "KudouShinnyan/RuiNyanRouter-Extras（自研，源码在本仓 components/net-diag）",
+   "pinned_version": "v0.1.0",
+   "version_source": "pinned",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
    ]
   }
  ]
