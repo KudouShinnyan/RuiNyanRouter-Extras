@@ -91,5 +91,5 @@ Actions 不在每次 push 时跑：手动触发、打 `extras-*` tag，
 
 各组件二进制是上游项目的精简构建，不是官方发行版，
 不冒充官方；上游出处见各组件 README
-（如 mihomo 是 MetaCubeX/mihomo，构建自未修改的
+（如 mihomo 是 [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)，构建自未修改的
 上游源码、只减构建标签，对应源码即上游同版本 tag）。
