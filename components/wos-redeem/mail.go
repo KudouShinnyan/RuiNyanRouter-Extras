@@ -105,6 +105,7 @@ func sendMail(a mailAccount, to, subject, body string) error {
 	}
 	msg := "From: " + a.from + "\r\nTo: " + to + "\r\nSubject: " +
 		mime.BEncoding.Encode("UTF-8", subject) +
+		"\r\nAuto-Submitted: auto-replied\r\nX-RuiNyan-Auto-Reply: 1" +
 		"\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" +
 		strings.ReplaceAll(body, "\n", "\r\n") + "\r\n"
 	addr := net.JoinHostPort(a.smtpHost, strconv.Itoa(a.smtpPort))
@@ -409,6 +410,43 @@ func decodePart(s, hint string) string {
 
 // ---------- 扫信主流程 ----------
 
+// isOwnReplyMail 防套娃：Re: 回复主题、自己发的回信（标记头/
+// Auto-Submitted/回信主题/回信正文）不处理、不再回。自己发给自己
+// 的原始登记信（主题「自动兑换登记」、无回信标记）不跳过。
+func isOwnReplyMail(subject, fromAddr, raw string, a mailAccount) bool {
+	head := raw
+	if i := strings.Index(head, "\r\n\r\n"); i >= 0 {
+		head = head[:i]
+	} else if i := strings.Index(head, "\n\n"); i >= 0 {
+		head = head[:i]
+	}
+	hl := strings.ToLower(head)
+	if strings.Contains(hl, "x-ruinyan-auto-reply:") {
+		return true
+	}
+	if i := strings.Index(hl, "auto-submitted:"); i >= 0 {
+		v := strings.TrimSpace(hl[i+len("auto-submitted:"):])
+		if v != "" && !strings.HasPrefix(v, "no") {
+			return true
+		}
+	}
+	subj := strings.TrimSpace(subject)
+	low := strings.ToLower(subj)
+	for _, p := range []string{"re:", "re：", "fw:", "fwd:", "回复:", "回复：", "答复:", "答复：", "转发:", "转发："} {
+		if strings.HasPrefix(low, p) {
+			return true
+		}
+	}
+	own := fromAddr != "" && (strings.EqualFold(fromAddr, a.from) ||
+		strings.EqualFold(fromAddr, a.user))
+	if own && (subj == "自动兑换登记成功" || subj == "自动兑换登记失败" ||
+		strings.Contains(raw, "登记成功：") ||
+		strings.Contains(raw, "登记失败：")) {
+		return true
+	}
+	return false
+}
+
 func mailScan(cfg *Config, force bool) (string, error) {
 	mc := &cfg.Mail
 	interval := mc.IntervalMin
@@ -465,6 +503,11 @@ func mailScan(cfg *Config, force bool) (string, error) {
 		subject, fromName, fromAddr, body := decodeBody(raw)
 		if !strings.Contains(subject, "自动兑换登记") {
 			continue // 不是登记邮件：不标已读、不打扰
+		}
+		if isOwnReplyMail(subject, fromAddr, raw, a) {
+			// 回信/自己发的回信：标已读跳过，不再回一封套娃
+			c.cmd(fmt.Sprintf("UID STORE %d +FLAGS (\\Seen)", uid))
+			continue
 		}
 		entries, failReason := parseRegistration(subject, body, fromName)
 		var replyLines []string

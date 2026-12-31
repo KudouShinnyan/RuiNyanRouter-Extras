@@ -42,3 +42,26 @@ func TestParseSources(t *testing.T) {
 		t.Fatalf("taptap: %v", act)
 	}
 }
+
+func TestIsOwnReplyMail(t *testing.T) {
+	a := mailAccount{user: "me@qq.com", from: "me@qq.com"}
+	cases := []struct {
+		subject, from, raw string
+		want               bool
+	}{
+		{"Re: 自动兑换登记", "me@qq.com", "Subject: x\r\n\r\n没解析出登记内容", true},
+		{"Re: Re: 自动兑换登记", "other@qq.com", "Subject: x\r\n\r\n", true},
+		{"回复：自动兑换登记", "other@qq.com", "Subject: x\r\n\r\n", true},
+		{"自动兑换登记", "me@qq.com", "Subject: x\r\n\r\n无尽冬日 12345678 393", false},
+		{"自动兑换登记", "other@qq.com", "Subject: x\r\n\r\n无尽冬日 12345678 393", false},
+		{"自动兑换登记成功", "me@qq.com", "Subject: x\r\n\r\n登记成功：", true},
+		{"自动兑换登记失败", "me@qq.com", "Subject: x\r\n\r\n登记失败：", true},
+		{"自动兑换登记", "me@qq.com", "X-RuiNyan-Auto-Reply: 1\r\nSubject: x\r\n\r\n", true},
+		{"自动兑换登记", "other@qq.com", "Auto-Submitted: auto-replied\r\nSubject: x\r\n\r\n", true},
+	}
+	for _, c := range cases {
+		if got := isOwnReplyMail(c.subject, c.from, c.raw, a); got != c.want {
+			t.Errorf("isOwnReplyMail(%q,%q)=%v want %v", c.subject, c.from, got, c.want)
+		}
+	}
+}
