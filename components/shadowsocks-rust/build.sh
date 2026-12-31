@@ -4,7 +4,10 @@
 # # 精简口径：只出 sslocal + ssserver，不带 ssmanager/ssservice/
 # ssurl。features 用 basic（local+server+aead-cipher+
 # hickory-dns+logging）再加 aead-cipher-2022、local-redir、
-# local-tunnel、local-dns、local-http（路由器透明代理常用）；
+# local-tunnel、local-dns、local-http-rustls（路由器透明代理
+# 常用；local-http 单独开编不过——上游 http_client 无条件调
+# ProxyHttpStream::connect_https/negotiated_http2，而该实现
+# 只在 native-tls/rustls 后端下存在，须带 rustls 后端）；
 # 砍 stream-cipher（旧加密）、local-tun、DoH/DoT DNS、
 # online-config、socks4。需要这些请用上游 full 版。
 # 交叉编译：cargo + musl target，链接器用 zig cc（需 zig 在 PATH
@@ -112,7 +115,7 @@ cd "$WORK/src"
 add_target
 cargo build --locked --release --target "$RUSTTARGET" \
   --no-default-features \
-  --features "basic,aead-cipher-2022,local-redir,local-tunnel,local-dns,local-http" \
+  --features "basic,aead-cipher-2022,local-redir,local-tunnel,local-dns,local-http-rustls" \
   --bin sslocal --bin ssserver
 mkdir -p "$WORK/pkg"
 cp "target/$RUSTTARGET/release/sslocal" "$WORK/pkg/"

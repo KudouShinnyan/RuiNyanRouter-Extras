@@ -21,7 +21,8 @@ for f in "$ROOT"/components/*/build.sh; do sh -n "$f" || bad "build.sh 语法 $f
 ok "全部 build.sh 语法"
 ! grep -q 'features full' "$ROOT/components/shadowsocks-rust/build.sh" \
   && grep -q 'no-default-features' "$ROOT/components/shadowsocks-rust/build.sh" \
-  && ok "shadowsocks 不带 local-tun/full" || bad "shadowsocks local-tun 漏砍"
+  && grep -q 'local-http-rustls' "$ROOT/components/shadowsocks-rust/build.sh" \
+  && ok "shadowsocks 不带 local-tun/full，local-http 带 rustls 后端" || bad "shadowsocks local-tun 漏砍或 local-http 缺 TLS 后端"
 sh -n "$ROOT/scripts/build-mihomo-slim.sh" \
   && grep -q 'no_tailscale' "$ROOT/scripts/build-mihomo-slim.sh" \
   && ! grep -q 'tags "with_gvisor' "$ROOT/scripts/build-mihomo-slim.sh" \

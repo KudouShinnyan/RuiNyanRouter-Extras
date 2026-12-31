@@ -27,7 +27,8 @@ GitHub Actions 定时查上游 GitHub release（vX.Y.Z），有新版才跑 `bui
 保留（`basic` + 常用本地模式）：
 
 - AEAD 与 AEAD-2022、TCP/UDP 转发、本地
-  socks/http/redir/tunnel/dns 模式、日志。
+  socks/http（含 rustls HTTPS 后端，`local-http` 单独开
+  上游编不过）/redir/tunnel/dns 模式、日志。
 
 砍掉：
 
