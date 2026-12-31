@@ -109,4 +109,5 @@ echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]
 
 grep -q '"slug": "router-diag"' components.json && [ -f components/router-diag/main.go ] && ok "router-diag 组件登记" || bad "router-diag"
+grep -q '"slug": "udp-relay"' components.json && [ -f components/udp-relay/main.go ] && [ -f components/udp-relay/build.sh ] && ok "udp-relay 组件登记" || bad "udp-relay"
 grep -q '"slug": "opkg"' components.json && [ -f components/opkg/build.sh ] && ok "opkg 组件登记" || bad "opkg"

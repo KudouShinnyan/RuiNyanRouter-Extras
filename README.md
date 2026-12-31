@@ -42,6 +42,7 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 <tr><td>stock-watch</td><td>已实装</td><td>v0.1.0；本仓自研：股票盯盘（A股/ETF 网格价位到价提醒，只提醒不下单），通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td>wos-redeem</td><td>已实装</td><td>v0.1.0，约2.0MB（arm64 UPX）；本仓自研：寒霜启示录+无尽冬日自动兑换一个二进制两款，巡查兑换码源、新码自动兑、通知走路由器提醒通道；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td>router-diag</td><td>已实装</td><td>v0.1.0；本仓自研：一键诊断+流量聚合，脱敏输出；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
+<tr><td>udp-relay</td><td>已实装</td><td>v0.1.0；本仓自研：UDP-over-TCP 中继（Discord/游戏语音、WireGuard 受限、DNS），token 鉴权；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td>smartmontools</td><td>已实装</td><td>7.5，0.83MB tar（smartctl+smartd+drivedb.h）；ATA/SATA/SCSI/NVMe 健康与自检全留，砍 libcap-ng/SELinux/systemd 集成</td></tr>
 <tr><td>hdparm</td><td>已实装</td><td>9.65，0.07MB；硬盘参数/测速/APM 待机全留，不带 man 与 contrib</td></tr>
 <tr><td>opkg</td><td>已实装</td><td>2025.11.05；OpenWrt 官方包管理器极限精简静态版，独立目录装 OpenWrt 生态包，兼容性自动判</td></tr>

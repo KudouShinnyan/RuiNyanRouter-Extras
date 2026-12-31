@@ -584,6 +584,28 @@
     "i386",
     "mips"
    ]
+  },
+  {
+   "license": "Apache-2.0",
+   "slug": "udp-relay",
+   "status": "available",
+   "upstream": "KudouShinnyan/RuiNyanRouter-Extras（自研，源码在本仓 components/udp-relay）",
+   "pinned_version": "v0.1.0",
+   "version_source": "pinned",
+   "toolchain": "go",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips",
+    "windows-amd64",
+    "windows-arm64",
+    "windows-i386",
+    "windows-arm",
+    "darwin-amd64",
+    "darwin-arm64"
+   ]
   }
  ]
 }
