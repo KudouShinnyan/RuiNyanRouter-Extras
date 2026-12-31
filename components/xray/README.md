@@ -61,3 +61,5 @@ sh components/xray/build.sh v26.12.22 arm64   # 架构 arm64/armv7/amd64
 产出 `xray-slim-<架构>` + 同名 `.sha256` 到输出目录
 （默认 `dist/`），并打印 raw/upx/gz 字节数。需要本机有 Go；
 有 UPX 就自动压，没有就保留未压缩版（体积大得多）。
+
+TUN 审计：上游无功能标签，tun 入站与其它协议同在配置层，硬砍要改上游代码、跟随新版必碎，保留；不用 tun 的配置不会建 TUN 设备。

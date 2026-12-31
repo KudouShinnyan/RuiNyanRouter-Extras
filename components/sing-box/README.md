@@ -21,7 +21,7 @@
 
 ## 精简口径
 
-上游默认标签只保留够用的三个功能标签，外加技术性标签
+上游默认标签只保留够用的功能标签，外加技术性标签
 `http2legacy,badlinkname,tfogo_checklinkname0`（上游默认就带）：
 
 保留（够用）：
@@ -37,15 +37,13 @@
 砍掉（非必需、占体积）：
 
 - `with_gvisor`：gVisor TUN 栈（路由器上 TUN 走系统栈即可）
-- `with_wireguard`：WireGuard endpoint
 - `with_tailscale`、`with_cloudflared`、`with_naive_outbound`、
   `with_openvpn`、`with_openconnect`、`with_usbip`：各类组网/隧道集成
 - `with_dhcp`：DHCP DNS 服务器发现
-- `with_acme`：ACME 自动证书（服务端要自动证书请用完整版）
 
 够用边界：当客户端内核用（订阅节点、规则分流、TUN/透明代理、
-Clash API 控制）没问题；要用 WireGuard/Tailscale/OpenVPN endpoint、
-Naive 出站、gVisor 栈或 ACME 自动证书的配置会直接报错，
+Clash API 控制）没问题；要用 Tailscale/OpenVPN endpoint、
+Naive 出站或 gVisor 栈的配置会直接报错，
 请用上游完整版。版本号注入带 `-slim` 后缀，一眼能分清。
 
 `-trimpath -ldflags '-s -w'` 去符号表，有 UPX 再压一层

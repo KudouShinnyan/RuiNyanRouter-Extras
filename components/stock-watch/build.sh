@@ -35,7 +35,7 @@ echo "构建 $BIN（GOARCH=$GOARCH）…"
 cd "$SRC"
 CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false \
-  -ldflags "-s -w -X main.version=$VERSION" \
+  -ldflags "-s -w -buildid= -X main.version=$VERSION" \
   -o "$OUT/$BIN" .
 raw_size="$(wc -c < "$OUT/$BIN")"
 if command -v upx >/dev/null 2>&1; then

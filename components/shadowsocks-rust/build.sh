@@ -111,7 +111,8 @@ git clone -q --depth 1 --branch "$VERSION" https://github.com/shadowsocks/shadow
 cd "$WORK/src"
 add_target
 cargo build --locked --release --target "$RUSTTARGET" \
-  --features full \
+  --no-default-features \
+  --features "basic,aead-cipher-2022,local-redir,local-tunnel,local-dns,local-http" \
   --bin sslocal --bin ssserver
 mkdir -p "$WORK/pkg"
 cp "target/$RUSTTARGET/release/sslocal" "$WORK/pkg/"

@@ -39,7 +39,7 @@ echo "构建 $BIN（GOARCH=$GOARCH 精简标签）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -tags "with_quic,with_utls,with_clash_api,with_wireguard,with_acme,http2legacy,badlinkname,tfogo_checklinkname0" \
   -trimpath -buildvcs=false \
-  -ldflags "-s -w -checklinkname=0 -X runtime.godebugDefault=multipathtcp=0,tlssha1=1 -X github.com/sagernet/sing-box/constant.Version=$VERSION-slim" \
+  -ldflags "-s -w -buildid= -checklinkname=0 -X runtime.godebugDefault=multipathtcp=0,tlssha1=1 -X github.com/sagernet/sing-box/constant.Version=$VERSION-slim" \
   -o "$WORK/$BIN" ./cmd/sing-box
 raw_size="$(wc -c < "$WORK/$BIN")"
 if command -v upx >/dev/null 2>&1; then

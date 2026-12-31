@@ -22,7 +22,7 @@ RuiNyanRouter Clash 卡片按需拉取的精简内核。默认关、不用可删
 砍掉（非必需、占体积）：
 
 - `with_gvisor` 不带：gVisor TUN 栈（卡片配置里 TUN 本来就关）
-- `no_tailscale,no_zerotier,no_easytier,no_naive`：这几个出站/组网
+- `no_tailscale,no_zerotier,no_easytier,no_naive,no_fake_tcp`：这几个出站/组网
   集成在小路由器上用不上
 - `with_low_memory`：低内存模式
 - `-trimpath -ldflags '-s -w'` 去符号表，有 UPX 再压一层

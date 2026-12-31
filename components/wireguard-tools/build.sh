@@ -122,7 +122,7 @@ mkdir -p "$WORK/pkg"
 cp "$WORK/src/src/wg" "$WORK/pkg/wg"
 cp "$WORK/src/src/wg-quick/linux.bash" "$WORK/pkg/wg-quick" 2>/dev/null || true
 ( cd "$WORK/wggo" && CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" \
-  go build -trimpath -buildvcs=false -ldflags "-s -w" -o "$WORK/pkg/wireguard-go" . )
+  go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o "$WORK/pkg/wireguard-go" . )
 if [ -f "$WORK/pkg/wg-quick" ]; then
   echo "wg-quick_bytes=$(wc -c < "$WORK/pkg/wg-quick")"
   pack_tar "$WORK/pkg" wg wireguard-go wg-quick

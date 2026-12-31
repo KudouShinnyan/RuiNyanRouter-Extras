@@ -24,14 +24,17 @@ GitHub Actions 定时查上游 GitHub release（vX.Y.Z），有新版才跑 `bui
 
 ## 精简口径
 
-保留（`--features full`，常用功能不砍）：
+保留（`basic` + 常用本地模式）：
 
-- AEAD 与 AEAD-2022、stream cipher 兼容、TCP/UDP
-  转发、本地 socks/http/redir/tun/tunnel/dns 模式、
-  socks4、DoH/DoT DNS、在线配置、日志。
+- AEAD 与 AEAD-2022、TCP/UDP 转发、本地
+  socks/http/redir/tunnel/dns 模式、日志。
 
 砍掉：
 
+- `local-tun`（TUN 接口模式，透明代理走 redir 即可）、
+  stream cipher（旧加密不安全）、socks4、DoH/DoT DNS、
+  在线配置。此前误用 `--features full` 把这些全带上了，
+  与精简口径不符，已改显式 features。
 - ssmanager / ssservice / ssurl 三个辅助二进制
   （多用户管理与链接生成，路由器单实例用不上）。
 - 体积手段：opt-level=z、LTO、panic=abort、UPX。
@@ -55,4 +58,4 @@ GitHub Actions 定时查上游 GitHub release（vX.Y.Z），有新版才跑 `bui
 
 真出包。冒烟：ssserver + sslocal 本地回环，
 socks5 经 aes-256-gcm 转发 HTTP 成功。UDP 转发、
-AEAD-2022、redir/tun 模式、真机未验。
+AEAD-2022、redir 模式、真机未验。

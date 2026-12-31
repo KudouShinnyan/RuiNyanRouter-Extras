@@ -50,7 +50,7 @@ VPKG="github.com/AdguardTeam/AdGuardHome/internal/version"
 COMMITTIME="$(git log -1 --pretty=%ct)"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false \
-  -ldflags "-s -w -X $VPKG.version=$VERSION-slim -X $VPKG.channel=candidate -X $VPKG.committime=$COMMITTIME" \
+  -ldflags "-s -w -buildid= -X $VPKG.version=$VERSION-slim -X $VPKG.channel=candidate -X $VPKG.committime=$COMMITTIME" \
   -o "$WORK/$BIN" .
 raw_size="$(wc -c < "$WORK/$BIN")"
 if command -v upx >/dev/null 2>&1; then

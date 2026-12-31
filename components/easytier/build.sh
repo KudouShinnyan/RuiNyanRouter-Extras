@@ -3,11 +3,11 @@
 # 用法: build.sh <上游版本如 v2.7.2> <arm64|armv7|amd64|i386|mips> [输出目录]
 # # 精简口径：只出 easytier-core + easytier-cli，不带
 # easytier-web/web-embed（Web 管理端）和 GUI。用上游 mini
-# profile（opt-level=z）。features 在默认基础上砍 magic-dns
-# （要 dbus）、lzo、extended-services（DHCP/vpn-portal 等）、
-# endpoint-discovery；保留 tun/smoltcp/socks5/wireguard/
-# websocket/kcp/quic/faketcp/zstd/upnp/icmp-proxy/management/
-# linux-netlink/tcp-hole-punch。虚拟网卡靠内核 TUN。
+# profile（opt-level=z）。features 保留上游默认全集
+# （tun/smoltcp/socks5/wireguard/websocket/kcp/quic/faketcp/
+# magic-dns/zstd/upnp/icmp-proxy/management/linux-netlink/
+# tcp-hole-punch/extended-services 等，砍了对应组网功能就没了）。
+# 虚拟网卡靠内核 TUN。
 # 交叉编译：cargo + musl target，链接器用 zig cc（需 zig 在 PATH
 # 或 ZIG=/path/to/zig）；有 rustup 时自动 rustup target add。
 # mips 的 musl target 是 tier 3、没有预编译 std，编不出明说。

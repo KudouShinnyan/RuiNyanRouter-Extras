@@ -56,3 +56,5 @@ sh components/hysteria/build.sh v2.14.1 arm64   # 架构 arm64/armv7/amd64
 产出 `hysteria-slim-<架构>` + 同名 `.sha256` 到输出目录
 （默认 `dist/`），并打印 raw/upx/gz 字节数。需要本机有 Go；
 有 UPX 就自动压，没有就保留未压缩版（体积大得多）。
+
+TUN 审计：上游无功能标签，tun 转发模式与其它客户端模式同在一个二进制，硬砍要改上游代码，保留；不用 tun 模式不会建 TUN 设备。

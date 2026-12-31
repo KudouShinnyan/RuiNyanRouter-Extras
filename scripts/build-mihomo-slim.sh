@@ -2,7 +2,7 @@
 # RuiNyanRouter-Extras：mihomo 极限精简构建（本地与 GitHub Actions 共用）
 # 用法: build-mihomo-slim.sh <上游版本如 v1.19.36> <架构 arm64|armv7|amd64|i386|mips> [输出目录]
 # 精简口径：不带 with_gvisor（砍 gVisor TUN 栈），加 no_tailscale /
-# no_zerotier / no_easytier / no_naive / with_low_memory；
+# no_zerotier / no_easytier / no_naive / no_fake_tcp（要 raw socket）/ with_low_memory；
 # 保留 ss/vmess/vless/trojan/hysteria2/tuic 等常用协议、规则/策略组/
 # external-controller API。-trimpath -ldflags '-s -w'，有 UPX 就再压。
 # 成品只进 Releases 不入仓；本脚本产出 UPX 二进制（多文件为 .tar）+ .sha256。
@@ -30,9 +30,9 @@ cd "$WORK/src"
 BIN="clash-mihomo-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH 精简标签）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
-  -tags "no_tailscale,no_zerotier,no_easytier,no_naive,with_low_memory" \
+  -tags "no_tailscale,no_zerotier,no_easytier,no_naive,no_fake_tcp,with_low_memory" \
   -trimpath -buildvcs=false \
-  -ldflags "-s -w -X \"github.com/metacubex/mihomo/constant.Version=$VERSION-slim\" -X \"github.com/metacubex/mihomo/constant.BuildTime=$(date '+%Y-%m-%d')\"" \
+  -ldflags "-s -w -buildid= -X \"github.com/metacubex/mihomo/constant.Version=$VERSION-slim\" -X \"github.com/metacubex/mihomo/constant.BuildTime=$(date '+%Y-%m-%d')\"" \
   -o "$WORK/$BIN" .
 raw_size="$(wc -c < "$WORK/$BIN")"
 if command -v upx >/dev/null 2>&1; then

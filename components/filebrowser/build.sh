@@ -54,7 +54,7 @@ BIN="filebrowser-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false \
-  -ldflags "-s -w \
+  -ldflags "-s -w -buildid= \
     -X 'github.com/filebrowser/filebrowser/v2/version.Version=${VERSION#v}-slim' \
     -X 'github.com/filebrowser/filebrowser/v2/version.CommitSHA=$(git rev-parse --short HEAD)'" \
   -o "$WORK/$BIN" .

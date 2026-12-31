@@ -36,7 +36,7 @@ for side in frpc frps; do
   CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
     -trimpath -buildvcs=false \
     -tags "$side,noweb" \
-    -ldflags "-s -w" \
+    -ldflags "-s -w -buildid=" \
     -o "$WORK/pkg/$side" "./cmd/$side"
   echo "${side}_raw_bytes=$(wc -c < "$WORK/pkg/$side")"
   if command -v upx >/dev/null 2>&1; then

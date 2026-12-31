@@ -32,7 +32,7 @@ BIN="cloudflared-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOFIPS140=off GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -mod=readonly -trimpath -buildvcs=false \
-  -ldflags "-s -w -X main.Version=$VERSION-slim -X main.BuildTime=$(date '+%Y-%m-%d')" \
+  -ldflags "-s -w -buildid= -X main.Version=$VERSION-slim -X main.BuildTime=$(date '+%Y-%m-%d')" \
   -o "$WORK/$BIN" ./cmd/cloudflared
 raw_size="$(wc -c < "$WORK/$BIN")"
 if command -v upx >/dev/null 2>&1; then

@@ -59,3 +59,5 @@ mipsle 软浮点；上游官方也发 linux-386/mipsle 包）。其中
 ```sh
 sh build.sh v3.3.3 arm64   # 架构 arm64/armv7/amd64/i386/mipsle
 ```
+
+TUN 审计：gost 的 tunnel 是隧道协议 listener，不是 TUN 设备；上游无可砍协议的标签，保留。

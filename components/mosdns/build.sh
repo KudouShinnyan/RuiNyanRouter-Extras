@@ -31,7 +31,7 @@ BIN="mosdns-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false \
-  -ldflags "-s -w -X main.version=$VERSION-slim" \
+  -ldflags "-s -w -buildid= -X main.version=$VERSION-slim" \
   -o "$WORK/$BIN" .
 raw_size="$(wc -c < "$WORK/$BIN")"
 if command -v upx >/dev/null 2>&1; then

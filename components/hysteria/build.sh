@@ -39,7 +39,7 @@ echo "构建 $BIN（GOARCH=$GOARCH）…"
 PKG="github.com/apernet/hysteria/app/v2/cmd"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -trimpath -buildvcs=false \
-  -ldflags "-s -w -X $PKG.appVersion=$VERSION-slim -X $PKG.appType=slim -X $PKG.appPlatform=linux -X $PKG.appArch=$ARCH" \
+  -ldflags "-s -w -buildid= -X $PKG.appVersion=$VERSION-slim -X $PKG.appType=slim -X $PKG.appPlatform=linux -X $PKG.appArch=$ARCH" \
   -o "$WORK/$BIN" ./app
 raw_size="$(wc -c < "$WORK/$BIN")"
 if command -v upx >/dev/null 2>&1; then

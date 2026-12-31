@@ -64,7 +64,7 @@ BIN="openlist-slim-$ARCH"
 echo "构建 $BIN（GOARCH=$GOARCH，tags jsoniter）…"
 CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" GOARM="$GOARM" GOMIPS="$GOMIPS" go build \
   -tags jsoniter -trimpath -buildvcs=false \
-  -ldflags "-s -w \
+  -ldflags "-s -w -buildid= \
     -X 'github.com/OpenListTeam/OpenList/v4/internal/conf.Version=$VERSION-slim' \
     -X 'github.com/OpenListTeam/OpenList/v4/internal/conf.WebVersion=$FRONTEND_VERSION' \
     -X 'github.com/OpenListTeam/OpenList/v4/internal/conf.GitCommit=$(git rev-parse --short HEAD)' \
