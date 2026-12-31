@@ -1,7 +1,7 @@
 # cloudflared 精简
 
 Cloudflare Tunnel 客户端（把内网服务经 Cloudflare 暴露出去，
-也含 Access / WARP 路由相关子命令）。默认关、不用可删。
+也含 Access / WARP 路由相关子命令）。按需安装、手动/定时按卡片开关，不用可删。
 
 ## 上游与许可证
 

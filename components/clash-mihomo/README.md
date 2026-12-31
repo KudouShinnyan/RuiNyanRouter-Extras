@@ -1,6 +1,6 @@
 # Clash 精简内核（mihomo）
 
-RuiNyanRouter Clash 卡片按需拉取的精简内核。默认关、不用可删。
+RuiNyanRouter Clash 卡片按需拉取的精简内核。按需安装、手动/定时按卡片开关，不用可删。
 
 ## 上游与许可证
 

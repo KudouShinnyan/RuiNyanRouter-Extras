@@ -3,7 +3,7 @@
 状态：**已实装**。构建脚本 `build.sh` 入仓可复现，amd64/mips 已本地构建
 实测（mips 需去掉 `-gcflags all=-l=4`，激进内联在 mipsle 触发 Go
 编译器 write barrier 错误，脚本已按架构处理）；arm64/armv7 脚本支持。成品只进 Releases
-不入仓，默认关、不用可删。
+不入仓，按需安装、手动/定时按卡片开关，不用可删。
 
 ## 上游与许可证
 

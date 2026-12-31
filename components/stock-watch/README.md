@@ -2,7 +2,7 @@
 
 A股/ETF 网格价位盯盘，到买入/卖出价或接近价位时通知。只提醒、不下单、不碰交易账号。
 本仓自研（不是上游精简构建，源码就在本目录 `main.go`，Apache-2.0）。
-默认关、不用可删。通知复用 RuiNyanRouter 提醒通道
+按需安装、手动/定时按卡片开关，不用可删。通知复用 RuiNyanRouter 提醒通道
 （`notify.sh` 十一渠道：Telegram / QQ官方Bot / Discord / 微信ClawBot /
 企业微信 / 钉钉 / 飞书 / Bark / 邮件 / Webhook / PushPlus，
 已开的都发；没有 notify.sh 时读 `notify.conf` 兜底）。
