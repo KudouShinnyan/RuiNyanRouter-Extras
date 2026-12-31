@@ -568,6 +568,22 @@
     "i386",
     "mips"
    ]
+  },
+  {
+   "license": "GPL-2.0",
+   "slug": "opkg",
+   "status": "available",
+   "upstream": "git.openwrt.org/project/opkg-lede",
+   "pinned_version": "2025.11.05",
+   "version_source": "pinned",
+   "toolchain": "zig",
+   "arches": [
+    "arm64",
+    "armv7",
+    "amd64",
+    "i386",
+    "mips"
+   ]
   }
  ]
 }

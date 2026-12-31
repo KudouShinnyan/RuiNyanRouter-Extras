@@ -1,0 +1,56 @@
+#!/bin/sh
+# RuiNyanRouter-Extras：opkg 精简构建（本地与 GitHub Actions 共用）
+# 用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]
+# 上游 OpenWrt 的 opkg-lede（GPL-2.0），zig cc musl 静态链接。
+# 精简口径：关 usign 签名校验（源走 https + 包 sha256 校验）、关测试；
+# libubox 只编 opkg 真用到的 blob/md5/utils 三个文件（ISC），
+# 不拉整个 libubox/json-c/lua。-Os + gc-sections + strip + UPX。
+# 成品直发二进制 + .sha256，资产名无版本号。
+set -eu
+VERSION="${1:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
+ARCH="${2:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
+OUT="${3:-dist}"
+case "$ARCH" in
+  amd64) ZIGTARGET=x86_64-linux-musl;  CPU=x86_64 ;;
+  arm64) ZIGTARGET=aarch64-linux-musl; CPU=aarch64 ;;
+  armv7) ZIGTARGET=arm-linux-musleabihf; CPU=arm ;;
+  i386)  ZIGTARGET=x86-linux-musl;     CPU=i686 ;;
+  mips)  ZIGTARGET=mipsel-linux-musleabi; CPU=mipsel ;;
+  *) echo "架构只认 arm64/armv7/amd64/i386/mips：$ARCH" >&2; exit 2 ;;
+esac
+ZIG="${ZIG:-zig}"; command -v "$ZIG" >/dev/null 2>&1 || { echo "没找到 zig。" >&2; exit 1; }
+ZIG="$(command -v "$ZIG")"
+command -v git >/dev/null 2>&1 || { echo "没找到 git。" >&2; exit 1; }
+command -v cmake >/dev/null 2>&1 || { echo "没找到 cmake。" >&2; exit 1; }
+JOBS="${JOBS:-2}"
+mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/opkg.XXXXXX")"; trap 'rm -rf "$WORK"' EXIT
+echo "拉上游 opkg-lede + libubox（未修改，只取三文件）…"
+GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://git.openwrt.org/project/opkg-lede.git "$WORK/src"
+GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://git.openwrt.org/project/libubox.git "$WORK/ubox"
+rm -rf "$WORK/src/.git" "$WORK/ubox/.git"
+mkdir -p "$WORK/shim/libubox" "$WORK/wrap"
+cp "$WORK/ubox/blob.h" "$WORK/ubox/md5.h" "$WORK/ubox/utils.h" "$WORK/shim/libubox/"
+cp "$WORK/ubox/blob.c" "$WORK/ubox/md5.c" "$WORK/ubox/utils.c" "$WORK/src/libopkg/"
+sed -i 's|#include "blob.h"|#include <libubox/blob.h>|; s|#include "md5.h"|#include <libubox/md5.h>|; s|#include "utils.h"|#include <libubox/utils.h>|' \
+  "$WORK/src/libopkg/blob.c" "$WORK/src/libopkg/md5.c" "$WORK/src/libopkg/utils.c"
+sed -i 's|void_list.c xregex.c xsystem.c|void_list.c xregex.c xsystem.c blob.c md5.c utils.c|' "$WORK/src/libopkg/CMakeLists.txt"
+sed -i '/FIND_LIBRARY(ubox/d; s|TARGET_LINK_LIBRARIES(opkg-cl opkg bb ${ubox})|TARGET_LINK_LIBRARIES(opkg-cl opkg bb)|' "$WORK/src/src/CMakeLists.txt"
+printf '#!/bin/sh\nexec "%s" cc -target %s "$@"\n' "$ZIG" "$ZIGTARGET" > "$WORK/wrap/cc"
+printf '#!/bin/sh\nexec "%s" ar "$@"\n' "$ZIG" > "$WORK/wrap/ar"
+printf '#!/bin/sh\nexec "%s" ranlib "$@"\n' "$ZIG" > "$WORK/wrap/ranlib"
+chmod +x "$WORK/wrap/cc" "$WORK/wrap/ar" "$WORK/wrap/ranlib"
+mkdir -p "$WORK/b"
+CC="$WORK/wrap/cc" AR="$WORK/wrap/ar" RANLIB="$WORK/wrap/ranlib" cmake -S "$WORK/src" -B "$WORK/b" \
+  -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_C_LINKER_DEPFILE_SUPPORTED=OFF \
+  -DCMAKE_C_FLAGS="-Os -ffunction-sections -fdata-sections -I$WORK/shim" \
+  -DCMAKE_EXE_LINKER_FLAGS="-s -static -Wl,--gc-sections" \
+  -DBUILD_TESTS=OFF -DENABLE_USIGN=OFF -DVERSION="opkg-lede-$VERSION" \
+  -DHOST_CPU="$CPU" -DBUILD_CPU="$CPU" >/dev/null
+cmake --build "$WORK/b" -j"$JOBS" --target opkg-cl >/dev/null
+BIN="opkg-slim-$ARCH"
+cp "$WORK/b/src/opkg-cl" "$OUT/$BIN"; chmod +x "$OUT/$BIN"
+raw_size="$(wc -c < "$OUT/$BIN")"
+if command -v upx >/dev/null 2>&1; then upx --best --lzma -q "$OUT/$BIN" >/dev/null 2>&1 || echo "UPX 失败，保留未压缩版。"; fi
+( cd "$OUT" && sha256sum "$BIN" > "$BIN.sha256" )
+echo "raw_bytes=$raw_size"; echo "asset_bytes=$(wc -c < "$OUT/$BIN")"; echo "asset=$OUT/$BIN"; cat "$OUT/$BIN.sha256"

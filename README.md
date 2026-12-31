@@ -44,6 +44,7 @@ Extras = 可选附加：这里的东西都不是 RuiNyanRouter 本体必需的�
 <tr><td>router-diag</td><td>已实装</td><td>v0.1.0；本仓自研：一键诊断+流量聚合，脱敏输出；另有 Windows 四架构 .exe 与 macOS darwin amd64/arm64 版</td></tr>
 <tr><td>smartmontools</td><td>已实装</td><td>7.5，0.83MB tar（smartctl+smartd+drivedb.h）；ATA/SATA/SCSI/NVMe 健康与自检全留，砍 libcap-ng/SELinux/systemd 集成</td></tr>
 <tr><td>hdparm</td><td>已实装</td><td>9.65，0.07MB；硬盘参数/测速/APM 待机全留，不带 man 与 contrib</td></tr>
+<tr><td>opkg</td><td>已实装</td><td>2025.11.05；OpenWrt 官方包管理器极限精简静态版，独立目录装 OpenWrt 生态包，兼容性自动判</td></tr>
 </table>
 
 跟随上游：Actions 每周查上游 release/tag，有新版才构建发布、没新版不跑空包，版本锁定可复现，构建失败保留旧版。架构矩阵 arm64/armv7/amd64/i386/mips，能编才编、编不出明说（各组件 README 写清未验架构）。极限精简不砍常用功能：协议/传输/规则/控制器/日志/证书/IPv6/UDP 逐项核过，拿回只增一点体积的已拿回（如 sing-box WireGuard+ACME +0.44MB、Syncthing QUIC +0.49MB）。
