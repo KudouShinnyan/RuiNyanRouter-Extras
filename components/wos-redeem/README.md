@@ -29,7 +29,12 @@
 
 - 玩家ID、签名密钥、收信密码只存本机配置目录
   （默认 `/data/ruinyan-router/config/extras/wos-redeem/config.json`，600），
-  不入仓、不回显。签名密钥要在卡片里自己填（不填只巡查报码不兑）。
+  不入仓、不回显。寒霜签名密钥是接口固定密钥，二进制会自动从公开仓库
+  justncodes/wos-giftcode 的源码解析存本机（镜像优先、直连兜底，
+  `MIRRORS` 环境变量可覆盖；解析不到不覆盖已有密钥），一般不用填；
+  无尽没有公开来源，密钥直接放本目录 `wjdr-sign-key.txt` 内嵌进二进制
+  （无尽官方兑换接口的固定签名盐，非个人凭证），开箱能兑；
+  卡片高级设置手动填可覆盖内嵌值。
 - 服务端真要验证码时路由器上没 OCR，兑不了会明说并通知，
   手动去官方兑换中心兑。
 - 兑换接口：寒霜 `wos-giftcode-api.centurygame.com`、
@@ -72,7 +77,8 @@ mv wos-redeem-slim-amd64 wos-redeem
 ./wos-redeem -dir ~/.config/wos-redeem status
 ./wos-redeem -dir ~/.config/wos-redeem enable --game wos
 ./wos-redeem -dir ~/.config/wos-redeem enable --game wjdr
-printf %s '签名密钥' | ./wos-redeem -dir ~/.config/wos-redeem set-sign-key --game wos
+./wos-redeem -dir ~/.config/wos-redeem fetch-sign-key --game wos   # 寒霜自动获取签名密钥
+printf %s '签名密钥' | ./wos-redeem -dir ~/.config/wos-redeem set-sign-key --game wjdr
 ./wos-redeem -dir ~/.config/wos-redeem player-add --game wos --name 昵称 --id 玩家ID --kid 区号
 ./wos-redeem -dir ~/.config/wos-redeem player-add --game wjdr --name 昵称 --id 玩家ID --kid 王国
 ./wos-redeem -dir ~/.config/wos-redeem poll --game wos        # 手动巡查+兑换一次

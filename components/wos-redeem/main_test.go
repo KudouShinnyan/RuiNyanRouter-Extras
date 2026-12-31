@@ -65,3 +65,43 @@ func TestIsOwnReplyMail(t *testing.T) {
 		}
 	}
 }
+
+func TestParseSignKey(t *testing.T) {
+	if k := parseSignKey("WOS_ENCRYPT_KEY = \"abcd1234efgh\"\n"); k != "abcd1234efgh" {
+		t.Fatalf("解析: %q", k)
+	}
+	if k := parseSignKey("WOS_ENCRYPT_KEY='abcd1234efgh'"); k != "abcd1234efgh" {
+		t.Fatalf("单引号: %q", k)
+	}
+	if k := parseSignKey("没有常量"); k != "" {
+		t.Fatalf("无常量应空: %q", k)
+	}
+	if k := parseSignKey("WOS_ENCRYPT_KEY = \"short\""); k != "" {
+		t.Fatalf("太短应空: %q", k)
+	}
+}
+
+func TestMirrorPrefixes(t *testing.T) {
+	t.Setenv("MIRRORS", "")
+	got := mirrorPrefixes()
+	want := []string{"https://gh-proxy.com/", "https://ghproxy.net/", "https://mirror.ghproxy.com/", "DIRECT"}
+	if len(got) != len(want) {
+		t.Fatalf("镜像顺序: %v", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("镜像顺序: %v", got)
+		}
+	}
+	t.Setenv("MIRRORS", "https://example.com/ DIRECT")
+	if got := mirrorPrefixes(); len(got) != 2 || got[0] != "https://example.com/" {
+		t.Fatalf("MIRRORS 覆盖: %v", got)
+	}
+}
+
+func TestFetchSignKeyWjdrEmbedded(t *testing.T) {
+	k, err := fetchSignKey("wjdr")
+	if err != nil || len(k) < 8 {
+		t.Fatalf("无尽内嵌密钥应可取: err=%v len=%d", err, len(k))
+	}
+}

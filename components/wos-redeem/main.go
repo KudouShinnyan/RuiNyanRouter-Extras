@@ -663,6 +663,8 @@ func classify(g string, r *apiResp) (string, string) {
 		return "recharge_error", "这个码可能是氪佬专属，你的账号兑不了"
 	case strings.Contains(msg, "TIMEOUT"):
 		return "transient", strings.TrimSpace(r.Msg + " " + r.Message)
+	case strings.Contains(msg, "SIGN"):
+		return "sign_error", strings.TrimSpace(r.Msg + " " + r.Message)
 	case strings.Contains(msg, "CAPTCHA"):
 		return "captcha", strings.TrimSpace(r.Msg + " " + r.Message)
 	case strings.Contains(msg, "USER INFO") || code == 40020:
@@ -683,12 +685,13 @@ func classify(g string, r *apiResp) (string, string) {
 // 路由器上没有 OCR，服务端真要验证码时只能报 captcha 明说。
 func redeemOne(g string, gc *GameCfg, p Player, code string) (string, string) {
 	if gc.SignKey == "" {
-		return "failed", "还没填签名密钥（卡片里填，存本机600）"
+		return "failed", "还没签名密钥（自动获取没成功，卡片高级设置里手动填，存本机600）"
 	}
 	if p.Kid == "" {
 		return "failed", "缺" + kidName(g) + "，登记不完整"
 	}
 	transient, recharge := 0, 0
+	signRefreshed := false
 	for attempt := 0; attempt < 8; attempt++ {
 		data := map[string]string{
 			"fid": p.ID, "kid": p.Kid, "cdk": code,
@@ -725,6 +728,14 @@ func redeemOne(g string, gc *GameCfg, p Player, code string) (string, string) {
 				continue
 			}
 			return status, detail
+		case "sign_error":
+			// 签名对不上可能是接口换了密钥：重抓一次公开仓，换到新密钥再试；
+			// 抓不到/没变化保留旧密钥直接报失败，不覆盖。
+			if !signRefreshed && refreshSignKey(g, gc) {
+				signRefreshed = true
+				continue
+			}
+			return "failed", "签名校验失败，自动重抓密钥也没换到新的，手动填高级设置"
 		case "captcha":
 			if attempt < 2 {
 				time.Sleep(5 * time.Second)
@@ -891,6 +902,8 @@ func usage() {
   source-remove --game g --name 名
   source-check --game g --name 名    重测某源能否解析出码
   set-sign-key --game g             从 stdin 读签名密钥存本机（600，不回显）
+  fetch-sign-key --game g [--force] 自动获取签名密钥（寒霜从公开仓解析存本机；
+                                    已有不抓，--force 强制重抓；无尽用内嵌密钥）
   results --game g [-n 10]          最近结果
   mail-enable|mail-disable          扫信登记开关（主题「自动兑换登记」）
   mail-scan [--force]               扫一次新邮件登记（间隔内自动跳过）
@@ -949,6 +962,7 @@ func main() {
 		"enable": true, "disable": true, "poll": true, "redeem": true,
 		"player-add": true, "player-remove": true, "source-add": true,
 		"source-remove": true, "source-check": true, "set-sign-key": true,
+		"fetch-sign-key": true,
 	}
 	if needGame[cmd] && g != "wos" && g != "wjdr" {
 		fmt.Fprintln(os.Stderr, "要 --game wos（寒霜）或 wjdr（无尽）")
@@ -1033,6 +1047,22 @@ func main() {
 			fatal(err)
 		}
 		fmt.Printf("%s签名密钥已存本机（600，不回显）\n", gameName(g))
+	case "fetch-sign-key":
+		gc := cfg.game(g)
+		if gc.SignKey != "" && opt["force"] == "" {
+			fmt.Printf("%s签名密钥已填，不重复抓（--force 强制重抓）\n", gameName(g))
+			return
+		}
+		key, err := fetchSignKey(g)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err.Error()+"；已有密钥保留不动")
+			os.Exit(1)
+		}
+		gc.SignKey = key
+		if err := saveCfg(cfg); err != nil {
+			fatal(err)
+		}
+		fmt.Printf("%s签名密钥已自动获取存本机（600，不回显）\n", gameName(g))
 	case "player-add":
 		id, kid, name := opt["id"], opt["kid"], opt["name"]
 		if !regexp.MustCompile(`^\d{5,12}$`).MatchString(id) {
@@ -1161,6 +1191,9 @@ func main() {
 			os.Exit(1)
 		}
 		gc := cfg.game(g)
+		if note := ensureSignKey(cfg, g); note != "" {
+			fmt.Println(note)
+		}
 		if len(gc.Players) == 0 {
 			fmt.Fprintln(os.Stderr, gameName(g)+"还没登记玩家，先登记再兑")
 			os.Exit(1)
@@ -1184,6 +1217,9 @@ func main() {
 		if !gc.Enabled && opt["force"] == "" {
 			fmt.Println(gameName(g) + "自动兑换未启用，跳过巡查")
 			return
+		}
+		if note := ensureSignKey(cfg, g); note != "" {
+			fmt.Println(note)
 		}
 		codes, notes := pollSources(g, gc)
 		for _, n := range notes {
