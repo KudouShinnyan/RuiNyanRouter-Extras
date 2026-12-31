@@ -7,7 +7,7 @@ RuiNyanRouter Clash 卡片按需拉取的精简内核。默认关、不用可删
 - 上游：[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)，GPL-3.0。
 - 本组件是精简构建，不是官方发行版，不冒充官方。
 - 构建自未修改的上游源码，只减构建标签；对应源码就是上游
-  同版本 tag（如 v1.19.36），构建脚本 `scripts/build-mihomo-slim.sh`
+  同版本 tag（如 v1.19.36），构建脚本 [`scripts/build-mihomo-slim.sh`](../../scripts/build-mihomo-slim.sh)
   入仓可复现。
 - 二进制按 GPL-3.0 分发；本仓脚本本身是 Apache-2.0。
 
