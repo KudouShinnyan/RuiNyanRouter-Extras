@@ -574,7 +574,7 @@
    "slug": "opkg",
    "status": "available",
    "upstream": "git.openwrt.org/project/opkg-lede",
-   "pinned_version": "2025.11.05",
+   "pinned_version": "2025.11.05.1",
    "version_source": "pinned",
    "toolchain": "zig",
    "arches": [
