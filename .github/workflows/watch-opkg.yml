@@ -1,0 +1,63 @@
+name: watch-opkg
+
+# opkg 上游巡查自动出包：每周查 opkg-lede 有没有新提交，
+# 有才复用 build-extras 构建五架构并发新 Release，无新提交直接跳过。
+# 基准是现行 opkg Release notes 里的 upstream-commit 标记，
+# 不往仓里写状态文件。patch 打不上/构建失败不开新版、旧版保留，
+# 只在日志里说清，不开 issue 骚扰。路由器不自动装，只自动出包。
+# 版本号计算在 components/opkg/watch-version.sh（可本地自测）。
+on:
+  workflow_dispatch:
+  schedule:
+    # 每周二 04:53 UTC，在 build-extras 每周巡查（04:23）之后
+    - cron: "53 4 * * 2"
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      action: ${{ steps.decide.outputs.action }}
+      version: ${{ steps.decide.outputs.version }}
+      upstream_commit: ${{ steps.decide.outputs.upstream_commit }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 查现行 Release 与上游 HEAD，算要不要出包
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/releases.json
+          cur="$(jq -r -s '[.[][] | select(.tag_name | startswith("opkg-slim-"))
+            | {v: (.tag_name | sub("^opkg-slim-"; "")), body: (.body // "")}]
+            | sort_by(.v | split(".") | map(tonumber)) | last
+            | "\(.v)\t\(if (.body | test("upstream-commit: [0-9a-f]{40}")) then (.body | capture("upstream-commit: (?<c>[0-9a-f]{40})").c) else "-" end)"' /tmp/releases.json)"
+          cur_version="$(printf '%s' "$cur" | cut -f1)"
+          marked="$(printf '%s' "$cur" | cut -f2)"
+          echo "现行 opkg Release: $cur_version，标记 commit: $marked"
+          git clone -q --depth 1 https://git.openwrt.org/project/opkg-lede.git /tmp/opkg-lede
+          upstream_commit="$(git -C /tmp/opkg-lede rev-parse HEAD)"
+          upstream_date="$(git -C /tmp/opkg-lede log -1 --format=%cs | tr '-' '.')"
+          echo "上游 HEAD: $upstream_commit（$upstream_date）"
+          result="$(sh components/opkg/watch-version.sh "$cur_version" "$marked" "$upstream_commit" "$upstream_date")"
+          echo "巡查决定: $result"
+          action="$(printf '%s' "$result" | cut -d' ' -f1)"
+          echo "action=$action" >> "$GITHUB_OUTPUT"
+          echo "upstream_commit=$upstream_commit" >> "$GITHUB_OUTPUT"
+          if [ "$action" = "build" ]; then
+            echo "version=$(printf '%s' "$result" | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.action == 'build'
+    uses: ./.github/workflows/build-extras.yml
+    with:
+      component: opkg
+      version: ${{ needs.check.outputs.version }}
+      upstream_commit: ${{ needs.check.outputs.upstream_commit }}

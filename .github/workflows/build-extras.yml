@@ -3,8 +3,11 @@ name: build-extras
 # 不在每次 push 时跑：手动触发 / 打 extras-* tag / 每周查上游新版。
 # 有新版才构建发布、没新版不跑空包；构建失败保留旧版不覆盖。
 # 单个组件/架构失败不拖垮全批：release 用 always() 先把
-# 主流架构（arm64+amd64）齐了的组件发了，缺的跳过留旧版。
+# 主流架构（arm64+amd64）齐了的组件发了，缺的跳过留旧版
+# （opkg 例外：五架构齐才发，巡查自动出包不发半套）。
 # 编不出的架构在 components.json 的 arches 里明说、不进矩阵。
+# workflow_call 供 watch-opkg 巡查复用同一套构建/发布，
+# upstream_commit 只 opkg 的 build.sh 消费，其他组件忽略。
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +17,24 @@ on:
         default: ""
       version:
         description: "上游版本（留空=上游最新/锁定版）"
+        required: false
+        default: ""
+      upstream_commit:
+        description: "精确构建的上游 commit（只 opkg 用，留空=上游 HEAD）"
+        required: false
+        default: ""
+  workflow_call:
+    inputs:
+      component:
+        type: string
+        required: false
+        default: ""
+      version:
+        type: string
+        required: false
+        default: ""
+      upstream_commit:
+        type: string
         required: false
         default: ""
   push:
@@ -66,6 +87,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq upx-ucl musl-tools cmake flex bison \
             protobuf-compiler pkg-config
+      # C 类靠 zig cc 交叉编译、Rust 类靠 cargo+zig 链接器，
+      # 首跑没装 zig 导致整批秒挂，这里按 toolchain 补齐。
       - name: Install zig (C/Rust cross toolchain)
         if: matrix.toolchain == 'zig' || matrix.toolchain == 'rust'
         uses: mlugg/setup-zig@v2
@@ -97,6 +120,7 @@ jobs:
           if [ -n "$INPUT_VERSION" ]; then
             version="$INPUT_VERSION"
           elif [ "$SOURCE" = "pinned" ]; then
+            # 非 GitHub 上游/无 Release/上游归档：直接用已实测锁定版
             version="$PINNED"
             echo "$SLUG 用锁定版 $version（version_source=pinned）"
           elif [ -n "$UPSTREAM" ]; then
@@ -112,6 +136,8 @@ jobs:
             echo "$SLUG 没有可用版本号，跳过。" >&2
             echo "needed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # 归一化：hysteria 上游 tag 带 app/ 前缀，斜杠会弄坏
+          # artifact 名与 Release tag，统一剥掉（build.sh 两种都认）
           version="${version#app/}"
           version="$(printf '%s' "$version" | tr '/' '-')"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -124,6 +150,8 @@ jobs:
           fi
       - name: Build slim ${{ matrix.slug }} ${{ matrix.arch }}
         if: steps.v.outputs.needed == 'true'
+        env:
+          UPSTREAM_COMMIT: ${{ inputs.upstream_commit }}
         run: |
           sh "components/${{ matrix.slug }}/build.sh" \
             "${{ steps.v.outputs.version }}" "${{ matrix.arch }}" dist
@@ -138,6 +166,8 @@ jobs:
 
   release:
     needs: build
+    # 单个组件/架构挂了不拖垮发布：成功的先发，缺主流架构的
+    # 组件在脚本里跳过、旧版保留
     if: always() && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
@@ -159,15 +189,45 @@ jobs:
             slug="$(echo "$name" | sed 's/-\(windows-amd64\|windows-arm64\|windows-i386\|windows-arm\|darwin-amd64\|darwin-arm64\|arm64\|armv7\|amd64\|i386\|mips\)-.*//')"
             version="$(echo "$name" | sed 's/.*-\(windows-amd64\|windows-arm64\|windows-i386\|windows-arm\|darwin-amd64\|darwin-arm64\|arm64\|armv7\|amd64\|i386\|mips\)-//')"
             tag="$slug-slim-$version"
+            # 主流架构（arm64+amd64）齐了才发，i386/mips 能编才编；
+            # 缺主流架构保留旧版不覆盖。opkg 例外五架构齐才发。
             if [ ! -d "artifacts/$slug-arm64-$version" ] || [ ! -d "artifacts/$slug-amd64-$version" ]; then
               echo "$tag 主流架构不齐，跳过发布，旧版保留。"
               continue
             fi
+            if [ "$slug" = "opkg" ]; then
+              complete=1
+              for a in arm64 armv7 amd64 i386 mips; do
+                [ -d "artifacts/$slug-$a-$version" ] || complete=0
+              done
+              if [ "$complete" != 1 ]; then
+                echo "$tag 五架构不齐，跳过发布，旧版保留。"
+                continue
+              fi
+            fi
+            # upstream-commit.txt 是构建标记不是资产：读出来写进
+            # notes（opkg 巡查靠它认上次构建的上游 commit），不上传
+            marker=""
+            if [ -f "artifacts/$slug-arm64-$version/upstream-commit.txt" ]; then
+              marker="$(tr -d '[:space:]' < "artifacts/$slug-arm64-$version/upstream-commit.txt")"
+            fi
+            notes="$slug 精简构建 $version（非官方发行版）。上游与许可证、砍了什么保留什么见仓内 components/$slug/README.md。RuiNyanRouter Extras 卡按需拉取（镜像优先、sha256 校验），不用可删。"
+            if [ -n "$marker" ]; then
+              notes="$(printf '%s\n\nupstream-commit: %s' "$notes" "$marker")"
+            fi
+            set --
+            for f in "$dir"*; do
+              [ "$(basename "$f")" = "upstream-commit.txt" ] && continue
+              set -- "$@" "$f"
+            done
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh release upload "$tag" "$dir"* --repo "$GITHUB_REPOSITORY" --clobber
+              gh release upload "$tag" "$@" --repo "$GITHUB_REPOSITORY" --clobber
+              if [ -n "$marker" ]; then
+                gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes "$notes"
+              fi
             else
-              gh release create "$tag" "$dir"* --repo "$GITHUB_REPOSITORY" \
+              gh release create "$tag" "$@" --repo "$GITHUB_REPOSITORY" \
                 --title "$slug-slim $version" \
-                --notes "$slug 精简构建 $version（非官方发行版）。上游与许可证、砍了什么保留什么见仓内 components/$slug/README.md。RuiNyanRouter Extras 卡按需拉取（镜像优先、sha256 校验），不用可删。"
+                --notes "$notes"
             fi
           done
