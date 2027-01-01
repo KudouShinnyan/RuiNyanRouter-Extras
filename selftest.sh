@@ -50,6 +50,7 @@ for c in d["components"]:
     assert c.get("pinned_version"), c["slug"]
     assert c.get("toolchain") in ("go","zig","rust","node"), c["slug"]
     assert c.get("arches") and "arm64" in c["arches"] and "amd64" in c["arches"], c["slug"]
+    assert c.get("language") in ("Go","C","C++","Rust"), c["slug"]
 PY
 ! grep -rq 'gzip -9' "$ROOT/components" "$ROOT/scripts" "$WF" \
   && ok "成品不打包 gz（直发二进制/多文件 tar）" || bad "成品不打包 gz"
