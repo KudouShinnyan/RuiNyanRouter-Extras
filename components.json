@@ -1,5 +1,5 @@
 {
- "comment": "Extras 组件注册表：Actions 按此跟随上游（有新版才构建、失败保留旧版）。status=available 才构建发布；pinned_version 是已实测锁定版，version_source=pinned 的组件（非 GitHub 上游/无 Release/上游归档）直接用锁定版，其余查上游最新、查不到回退锁定版。arches 是能编的架构，编不出的不进矩阵明说。toolchain 决定 Actions 装什么工具链；language 是组件本身的编程语言（与 toolchain 不同，如 syncthing 是 Go、minidlna 是 C），供软件包页徽标，两仓保持一致。",
+ "comment": "Extras 组件注册表：Actions 按此跟随上游（有新版才构建、失败保留旧版）。status=available 才构建发布；pinned_version 是已实测锁定版，version_source=pinned 的组件（非 GitHub 上游/无 Release/上游归档）直接用锁定版，其余查上游最新、查不到回退锁定版。arches 是能编的架构，编不出的不进矩阵明说。toolchain 决定 Actions 装什么工具链；language 是组件本身的编程语言（与 toolchain 不同，如 syncthing 是 Go、minidlna 是 C），供软件包页徽标；name 是中文显示名（大字，产品名+用途或中文用途名），与 Router 软件包页 pkgName-<slug> 简体名保持一致，两仓同步。",
  "components": [
   {
    "license": "GPL-3.0",
@@ -16,7 +16,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "mihomo 代理内核"
   },
   {
    "license": "GPL-3.0",
@@ -33,7 +34,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "sing-box 代理内核"
   },
   {
    "license": "GPL-3.0",
@@ -50,7 +52,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "AdGuard Home 去广告 DNS"
   },
   {
    "license": "MPL-2.0",
@@ -67,7 +70,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "Xray 代理内核"
   },
   {
    "license": "MIT",
@@ -84,7 +88,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "Hysteria 代理内核"
   },
   {
    "license": "GPL-3.0",
@@ -101,7 +106,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "MosDNS 分流 DNS"
   },
   {
    "license": "GPL-3.0+",
@@ -118,7 +124,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "SmartDNS 优选 DNS"
   },
   {
    "license": "Apache-2.0",
@@ -135,7 +142,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "frp 内网穿透"
   },
   {
    "license": "Apache-2.0",
@@ -152,7 +160,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "Cloudflare Tunnel 隧道"
   },
   {
    "license": "LGPL-3.0",
@@ -168,7 +177,8 @@
     "armv7",
     "amd64",
     "i386"
-   ]
+   ],
+   "name": "EasyTier 组网"
   },
   {
    "license": "MPL-2.0 (agent)",
@@ -184,7 +194,8 @@
     "armv7",
     "amd64",
     "mips"
-   ]
+   ],
+   "name": "ZeroTier 组网"
   },
   {
    "license": "GPL-2.0+",
@@ -201,7 +212,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "aria2 下载器"
   },
   {
    "license": "GPL-2.0+",
@@ -217,7 +229,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "qBittorrent 下载器"
   },
   {
    "license": "GPL-2.0/GPL-3.0/MIT",
@@ -234,7 +247,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "Transmission 下载器"
   },
   {
    "license": "AGPL-3.0",
@@ -251,7 +265,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "OpenList 网盘聚合"
   },
   {
    "license": "Apache-2.0",
@@ -268,7 +283,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "File Browser 文件管理"
   },
   {
    "license": "MPL-2.0",
@@ -285,7 +301,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "Syncthing 文件同步"
   },
   {
    "license": "MIT OR Apache-2.0",
@@ -301,7 +318,8 @@
     "armv7",
     "amd64",
     "i386"
-   ]
+   ],
+   "name": "WebDAV 文件服务"
   },
   {
    "license": "MIT",
@@ -317,7 +335,8 @@
     "armv7",
     "amd64",
     "i386"
-   ]
+   ],
+   "name": "Shadowsocks 代理"
   },
   {
    "license": "BSD-3-Clause",
@@ -334,7 +353,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "网络测速"
   },
   {
    "license": "BSD-3-Clause",
@@ -351,7 +371,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "抓包"
   },
   {
    "license": "MIT",
@@ -368,7 +389,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "网页终端"
   },
   {
    "license": "GPL-2.0 with OpenSSL exception",
@@ -385,7 +407,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "网络转发"
   },
   {
    "license": "MIT",
@@ -402,7 +425,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "GOST 代理转发"
   },
   {
    "license": "GPL-3.0+",
@@ -419,7 +443,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "UDP 组播转单播"
   },
   {
    "license": "GPL-2.0-only",
@@ -435,7 +460,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "MiniDLNA 媒体服务"
   },
   {
    "license": "GPL-2.0",
@@ -452,7 +478,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "WireGuard 工具"
   },
   {
    "license": "Apache-2.0",
@@ -475,7 +502,8 @@
     "windows-arm",
     "darwin-amd64",
     "darwin-arm64"
-   ]
+   ],
+   "name": "米哈游助手"
   },
   {
    "license": "Apache-2.0",
@@ -498,7 +526,8 @@
     "windows-arm",
     "darwin-amd64",
     "darwin-arm64"
-   ]
+   ],
+   "name": "寒霜/无尽自动兑换"
   },
   {
    "license": "Apache-2.0",
@@ -521,7 +550,8 @@
     "windows-arm",
     "darwin-amd64",
     "darwin-arm64"
-   ]
+   ],
+   "name": "订阅巡查"
   },
   {
    "license": "Apache-2.0",
@@ -544,7 +574,8 @@
     "windows-arm",
     "darwin-amd64",
     "darwin-arm64"
-   ]
+   ],
+   "name": "股票盯盘"
   },
   {
    "license": "Apache-2.0",
@@ -567,7 +598,8 @@
     "windows-arm",
     "darwin-amd64",
     "darwin-arm64"
-   ]
+   ],
+   "name": "路由器诊断"
   },
   {
    "license": "GPL-2.0-or-later",
@@ -584,7 +616,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "硬盘健康"
   },
   {
    "license": "BSD-style/GPL-2.0",
@@ -601,7 +634,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "硬盘参数"
   },
   {
    "license": "GPL-2.0",
@@ -618,7 +652,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "OpenWrt 包管理器"
   },
   {
    "license": "Apache-2.0",
@@ -641,7 +676,8 @@
     "windows-arm",
     "darwin-amd64",
     "darwin-arm64"
-   ]
+   ],
+   "name": "UDP 中继"
   },
   {
    "license": "Apache-2.0",
@@ -658,7 +694,8 @@
     "amd64",
     "i386",
     "mips"
-   ]
+   ],
+   "name": "网络诊断"
   }
  ]
 }

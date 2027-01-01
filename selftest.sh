@@ -51,6 +51,8 @@ for c in d["components"]:
     assert c.get("toolchain") in ("go","zig","rust","node"), c["slug"]
     assert c.get("arches") and "arm64" in c["arches"] and "amd64" in c["arches"], c["slug"]
     assert c.get("language") in ("Go","C","C++","Rust"), c["slug"]
+    _bin={"transmission":"transmission-daemon","frp":"frpc","shadowsocks-rust":"sslocal","smartmontools":"smartctl","wireguard-tools":"wg"}.get(c["slug"],c["slug"])
+    assert c.get("name") and c["name"]!=c["slug"] and c["name"]!=_bin, c["slug"]
 PY
 ! grep -rq 'gzip -9' "$ROOT/components" "$ROOT/scripts" "$WF" \
   && ok "成品不打包 gz（直发二进制/多文件 tar）" || bad "成品不打包 gz"
