@@ -171,5 +171,21 @@ grep -q 'components/udp-relay/README.md">udp-relay</a></td><td>v0.2.0' "$ROOT/RE
 grep -q '"slug": "router-diag"' "$ROOT/components.json" && [ -f "$ROOT/components/router-diag/main.c" ] && ok "router-diag 组件登记" || bad "router-diag"
 grep -q '"slug": "udp-relay"' "$ROOT/components.json" && [ -f "$ROOT/components/udp-relay/main.c" ] && [ -f "$ROOT/components/udp-relay/build.sh" ] && ok "udp-relay 组件登记" || bad "udp-relay"
 grep -q '"slug": "opkg"' "$ROOT/components.json" && [ -f "$ROOT/components/opkg/build.sh" ] && ok "opkg 组件登记" || bad "opkg"
+# opkg 上游巡查自动出包：watch workflow + 版本计算用例 + commit 标记
+WATCH="$ROOT/.github/workflows/watch-opkg.yml"
+[ -f "$WATCH" ] && grep -q 'schedule' "$WATCH" && grep -q 'workflow_dispatch' "$WATCH" \
+  && grep -q 'build-extras.yml' "$WATCH" && grep -q 'upstream-commit' "$WATCH" \
+  && grep -q 'workflow_call' "$WF" && grep -q 'UPSTREAM_COMMIT' "$ROOT/components/opkg/build.sh" \
+  && grep -q 'upstream-commit.txt' "$ROOT/components/opkg/build.sh" \
+  && grep -q 'patch 不适配' "$ROOT/components/opkg/build.sh" \
+  && ok "opkg 巡查 workflow+标记+不适配明说" || bad "opkg 巡查 workflow"
+A=1111111111111111111111111111111111111111; B=2222222222222222222222222222222222222222
+WV="$ROOT/components/opkg/watch-version.sh"
+[ "$(sh "$WV" 2025.11.05.1 $A $A 2025.11.05 | cut -d' ' -f1)" = skip ] \
+  && [ "$(sh "$WV" 2025.11.05.1 $A $B 2025.11.05)" = "build 2025.11.05.2" ] \
+  && [ "$(sh "$WV" 2025.11.05.1 $A $B 2026.01.02)" = "build 2026.01.02.1" ] \
+  && [ "$(sh "$WV" 2025.11.05.1 - $B 2025.11.05 | cut -d' ' -f1)" = skip ] \
+  && [ "$(sh "$WV" 2025.11.05.1 - $B 2026.01.02)" = "build 2026.01.02.1" ] \
+  && ok "opkg 巡查版本计算（无新跳过/同base递增/新日期重置/无标记首次）" || bad "opkg 巡查版本计算"
 echo "passed=$pass failed=$fail"
 [ "$fail" = 0 ]

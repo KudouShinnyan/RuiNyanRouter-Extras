@@ -6,6 +6,10 @@
 # libubox 只编 opkg 真用到的 blob/md5/utils 三个文件（ISC），
 # 不拉整个 libubox/json-c/lua。-Os + gc-sections + strip + UPX。
 # 成品直发二进制 + .sha256，资产名无版本号。
+# UPSTREAM_COMMIT 可选: 精确构建该上游 commit（巡查自动出包用）；
+# 不带则构建上游 HEAD 并打印实际 commit。实际 commit 写进
+# 输出目录 upstream-commit.txt，Release job 读它写进 notes 标记、
+# 不作为资产发布。
 set -eu
 VERSION="${1:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
 ARCH="${2:?用法: build.sh <版本> <arm64|armv7|amd64|i386|mips> [输出目录]}"
@@ -27,14 +31,33 @@ mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/opkg.XXXXXX")"; trap 'rm -rf "$WORK"' EXIT
 echo "拉上游 opkg-lede + libubox（未修改，只取三文件）…"
 GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://git.openwrt.org/project/opkg-lede.git "$WORK/src"
+if [ -n "${UPSTREAM_COMMIT:-}" ]; then
+  case "$UPSTREAM_COMMIT" in
+    *[!0-9a-f]*|'') echo "UPSTREAM_COMMIT 不认，只认 40 位小写 hex。" >&2; exit 2 ;;
+  esac
+  [ "${#UPSTREAM_COMMIT}" = 40 ] || { echo "UPSTREAM_COMMIT 长度不认。" >&2; exit 2; }
+  if [ "$(git -C "$WORK/src" rev-parse HEAD)" != "$UPSTREAM_COMMIT" ]; then
+    # 先试按 sha 拉（服务端允许时最省），不行就补全历史再 checkout
+    GIT_TERMINAL_PROMPT=0 git -C "$WORK/src" fetch -q --depth 1 origin "$UPSTREAM_COMMIT" 2>/dev/null \
+      || GIT_TERMINAL_PROMPT=0 git -C "$WORK/src" fetch -q --unshallow origin
+    git -C "$WORK/src" checkout -q "$UPSTREAM_COMMIT"
+  fi
+fi
+ACTUAL_COMMIT="$(git -C "$WORK/src" rev-parse HEAD)"
+echo "upstream_commit=$ACTUAL_COMMIT"
+printf '%s\n' "$ACTUAL_COMMIT" > "$OUT/upstream-commit.txt"
 GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://git.openwrt.org/project/libubox.git "$WORK/ubox"
+echo "libubox_commit=$(git -C "$WORK/ubox" rev-parse HEAD)"
 rm -rf "$WORK/src/.git" "$WORK/ubox/.git"
 # 本仓 patch：拉上游后逐个打（多分区跨根依赖复用等），打不上直接失败不静默
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 for patch in "$SCRIPT_DIR"/patches/*.patch; do
   [ -f "$patch" ] || continue
   echo "apply patch: $(basename "$patch")"
-  ( cd "$WORK/src" && patch -p1 < "$patch" )
+  if ! ( cd "$WORK/src" && patch -p1 < "$patch" ); then
+    echo "patch 不适配上游 commit $ACTUAL_COMMIT：$(basename "$patch") 打不上，不出新版，旧版保留。需人工重新适配 patch 后再出包。" >&2
+    exit 1
+  fi
 done
 mkdir -p "$WORK/shim/libubox" "$WORK/wrap"
 cp "$WORK/ubox/blob.h" "$WORK/ubox/md5.h" "$WORK/ubox/utils.h" "$WORK/shim/libubox/"
