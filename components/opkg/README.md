@@ -7,3 +7,5 @@ blob/md5/utils 三文件。装到独立目录用，不碰系统根目录，
 
 非路由器也能跑：下载对应架构二进制，`opkg -f <你的opkg.conf> update`，
 conf 里 dest/lists_dir 指到自己的目录即可。
+
+多分区：patch 存 `patches/`，Actions/本地 build.sh 拉上游 opkg-lede 后逐个打。`-d <dest>` 只决定新包装到哪个根，依赖只要任一根的 status 账本里已装就算满足，跨根复用不重复装。

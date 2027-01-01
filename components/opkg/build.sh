@@ -29,6 +29,13 @@ echo "拉上游 opkg-lede + libubox（未修改，只取三文件）…"
 GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://git.openwrt.org/project/opkg-lede.git "$WORK/src"
 GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://git.openwrt.org/project/libubox.git "$WORK/ubox"
 rm -rf "$WORK/src/.git" "$WORK/ubox/.git"
+# 本仓 patch：拉上游后逐个打（多分区跨根依赖复用等），打不上直接失败不静默
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+for patch in "$SCRIPT_DIR"/patches/*.patch; do
+  [ -f "$patch" ] || continue
+  echo "apply patch: $(basename "$patch")"
+  ( cd "$WORK/src" && patch -p1 < "$patch" )
+done
 mkdir -p "$WORK/shim/libubox" "$WORK/wrap"
 cp "$WORK/ubox/blob.h" "$WORK/ubox/md5.h" "$WORK/ubox/utils.h" "$WORK/shim/libubox/"
 cp "$WORK/ubox/blob.c" "$WORK/ubox/md5.c" "$WORK/ubox/utils.c" "$WORK/src/libopkg/"

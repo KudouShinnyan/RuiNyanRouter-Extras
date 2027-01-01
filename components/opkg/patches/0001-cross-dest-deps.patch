@@ -1,0 +1,15 @@
+diff --git a/libopkg/opkg_conf.c b/libopkg/opkg_conf.c
+index 0cbd1cc..a62f5c1 100644
+--- a/libopkg/opkg_conf.c
++++ b/libopkg/opkg_conf.c
+@@ -106,7 +106,9 @@ static int resolve_pkg_dest_list(void)
+ 
+ 		if (conf->dest_str && !strcmp(dest->name, conf->dest_str)) {
+ 			conf->default_dest = dest;
+-			conf->restrict_to_default_dest = 1;
++			/* RuiNyanRouter: -d only picks where new packages go;
++			   deps installed in another dest still satisfy Depends. */
++			conf->restrict_to_default_dest = 0;
+ 		}
+ 	}
+ 
